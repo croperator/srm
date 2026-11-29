@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOOVA SRM - Processo</title>
+<link rel="stylesheet" href="css/interno.css">
+</head>
+<body data-nav="int-processo" data-nav-title="Processo di lavoro" data-nav-note="Pagina interna">
+<script src="js/srm-nav.js"></script>
+<main data-i18n-ignore><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Interno · Processo</p><h1>Un solo flusso, da develop a srmlab.</h1><p class="lead">Le pipeline GPE sono pronte per tutti i servizi. Si sviluppa su <code>develop</code>, si prepara la versione su <code>release</code> e si installa da <code>main</code>: nient'altro arriva su srmlab.</p><div class="tag-row"><span class="tag internal">Uso interno</span><span class="tag primary">Pipeline GPE</span><span class="tag">SonarQube</span><span class="tag">Trivy</span><span class="tag">Aggiornato il 18/11/2026</span></div></header>
+
+<section id="flusso"><p class="section-label">Il flusso dei branch</p><h2>Tre branch, un solo punto di deploy.</h2><p class="intro">Ogni servizio segue lo stesso percorso. Il passaggio da un branch al successivo è un merge deciso dal responsabile del servizio, che ne è anche il quality gate.</p>
+<div class="flow" role="list">
+  <div class="step" role="listitem"><div class="branch">develop</div>
+    <div><div class="k">Cosa ci si fa</div><div class="v">Si sviluppa, direttamente o con feature branch unite qui.</div></div>
+    <div><div class="k">Pipeline</div><div class="chips"><span class="chip">build</span><span class="chip">SonarQube</span><span class="chip">Trivy</span><span class="chip">nessun deploy</span></div></div></div>
+  <div class="arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M1 8h24M19 2l6 6-6 6"/></svg>merge<br>quality gate</div>
+  <div class="step" role="listitem"><div class="branch">release</div>
+    <div><div class="k">Cosa ci si fa</div><div class="v">Merge di <code>develop</code> quando la versione è pronta.</div></div>
+    <div><div class="k">Pipeline</div><div class="chips"><span class="chip">verso l'installazione</span></div></div></div>
+  <div class="arrow" aria-hidden="true"><svg viewBox="0 0 28 16"><path d="M1 8h24M19 2l6 6-6 6"/></svg>merge<br>quality gate</div>
+  <div class="step deploy" role="listitem"><div class="branch">main</div>
+    <div><div class="k">Cosa ci si fa</div><div class="v">Merge di <code>release</code>.</div></div>
+    <div><div class="k">Pipeline</div><div class="chips"><span class="chip go">deploy su srmlab</span></div></div></div>
+</div>
+</section>
+
+<section id="regole"><p class="section-label">Regole</p><h2>Cosa vale per tutti i servizi.</h2><p class="intro">Quattro regole, senza eccezioni per l'ambiente di sviluppo.</p>
+<ol class="rules">
+  <li><strong>Niente build e installazioni a mano.</strong><span>Niente podman, push su ECR o <code>helm upgrade</code> dalla postazione: un servizio su srmlab arriva da <code>main</code>.</span></li>
+  <li><strong>Dopo il deploy si aggiorna il gitops.</strong><span>Values e README dell'ambiente in <code>srm-smartservices-gitops-envs</code> non si allineano da soli: lo fa chi installa.</span></li>
+  <li><strong>Il responsabile del servizio è il suo quality gate.</strong><span>Decide se una versione passa da <code>develop</code> a <code>release</code> e poi a <code>main</code>, guardando l'esito di Sonar e Trivy, i test e il contratto. Chi risponde di ogni servizio è nella pagina <a href="interno-responsabilita.html">Responsabilità</a>.</span></li>
+  <li><strong>Ogni commit cita il suo work item.</strong><span>Nel messaggio si scrive <code>#ID</code> della PBI o della Feature di Azure Boards che il commit realizza, anche più di uno: al push Azure Repos aggiunge il commit ai Links del work item, su qualunque branch. I commit di rilascio citano tutte le PBI e le Feature che il rilascio chiude. Esempio: <code>0.6.0: filtro dei journey pattern per fermate #22040</code>.</span></li>
+</ol>
+<div class="note warn"><div><strong>Repo di riferimento</strong><p>Sono quelli GPE su <code>dev.azure.com/AlmaTransport/smartserviceprojects</code>. Alcuni clone locali (UI, servicerunmonitoring) puntano ancora al vecchio <code>almatoolbox2.visualstudio.com/PTM</code>, dove <code>develop</code> e i tag recenti non ci sono: vanno ripuntati.</p></div></div>
+</section>
+
+<section id="quality-gate"><p class="section-label">Quality gate</p><h2>Cosa guarda il responsabile prima del merge.</h2><p class="intro">Oggi la pipeline di <code>develop</code> esegue build, SonarQube e Trivy; il resto lo verifica il responsabile. La bozza di processo aggiunge gli altri controlli automatici in modo progressivo.</p>
+<div class="cards four">
+  <div class="card ok"><h3>SonarQube</h3><p>Nessun finding bloccante; obiettivo aziendale 0 Critical e 0 High.</p></div>
+  <div class="card ok"><h3>Trivy</h3><p>Immagine senza vulnerabilità bloccanti.</p></div>
+  <div class="card accent"><h3>Test</h3><p>Unit e integration test pertinenti verdi, migrazioni provate.</p></div>
+  <div class="card accent"><h3>Contratto</h3><p>OpenAPI, AsyncAPI e schemi aggiornati e compatibili con chi li usa.</p></div>
+</div>
+<div class="note"><div><strong>Controlli automatici previsti dalla proposta</strong><p>Compilazione, unit test, lint e analisi statica, verifica delle specifiche, scansione delle dipendenze, secret scan, SAST, build e scansione dell'immagine, verifica delle migrazioni, test di integrazione; in ambiente di test smoke test, contract test, flussi critici e DAST.</p></div></div>
+</section>
+
+<section id="done"><p class="section-label">Definition of Done · bozza</p><h2>Quando una funzionalità è finita.</h2><p class="intro">Dalla bozza di processo del 17/10/2026, ancora da validare con il team.</p>
+<div class="cards two">
+  <div class="card ok"><h3>Definition of Done</h3><ul>
+    <li>criteri di accettazione soddisfatti e accettati dal Product Owner;</li>
+    <li>codice revisionato, unit e integration test verdi;</li>
+    <li>commit collegati al work item con <code>#ID</code>;</li>
+    <li>contratti, schemi e migrazioni aggiornati e provati;</li>
+    <li>nessun finding bloccante;</li>
+    <li>log, metriche e health check presenti;</li>
+    <li>documentazione operativa aggiornata, rollout e rollback definiti;</li>
+    <li>verificata nell'ambiente previsto.</li></ul></div>
+  <div class="card warn"><h3>Non è Done</h3><ul>
+    <li>funziona sul computer dello sviluppatore;</li>
+    <li>test o review generati solo dall'IA;</li>
+    <li>codice completo senza verifiche;</li>
+    <li>merge senza evidenze;</li>
+    <li>documentazione o test rinviati a data da destinarsi.</li></ul></div>
+</div>
+<div class="note warn"><div><strong>Bozza di lavoro</strong><p>Criteri e soglie della Definition of Done sono una base di discussione: diventano vincolanti solo dopo l'approvazione del team. Il flusso dei branch e le regole sopra valgono già.</p></div></div>
+</section>
+
+<section id="altre"><p class="section-label">Sezione interna</p><h2>Le altre pagine.</h2>
+<div class="next"><a href="interno-responsabilita.html"><small>Interno</small>Responsabilità dei servizi</a><a href="interno-stato.html"><small>Interno</small>Stato dell'arte</a></div>
+</section>
+
+<footer>MOOVA SRM - Processo di lavoro · fonte: srm-progettazioni, STATO-SRMLAB.md e PROCESSO-SVILUPPO-E-RILASCIO.md</footer></div></main>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>

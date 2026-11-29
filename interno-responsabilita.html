@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOOVA SRM - Responsabilità</title>
+<link rel="stylesheet" href="css/interno.css">
+</head>
+<body data-nav="int-responsabilita" data-nav-title="Responsabilità dei servizi" data-nav-note="Pagina interna">
+<script src="js/srm-nav.js"></script>
+<main data-i18n-ignore><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Interno · Responsabilità</p><h1>Chi risponde di ogni servizio su srmlab.</h1><p class="lead">Il responsabile risponde dello sviluppo e fa da quality gate: decide quando una versione passa a <code>release</code> e a <code>main</code>. Versioni lette dal cluster, non dal gitops, che può essere indietro.</p><div class="tag-row"><span class="tag internal">Uso interno</span><span class="tag primary">RealTimeMobility-Svil-Cluster</span><span class="tag">Letto dal cluster il 18/11/2026 alle 14:00</span></div></header>
+
+<section id="persone"><p class="section-label">Le persone</p><h2>Servizi per responsabile.</h2><p class="intro">Ogni servizio applicativo SRM ha un responsabile. Tre servizi hanno una responsabilità doppia: contano per entrambi. Un clic su una persona filtra la tabella.</p>
+<div class="cards four" id="people-cards"></div>
+</section>
+
+<section id="servizi"><p class="section-label">Servizi installati</p><h2><span id="svc-count">22</span> servizi applicativi.</h2><p class="intro">Versione su srmlab e responsabile. Versioni del 29/11 ricavate da codice, gitops e pipeline di <code>main</code> (cluster non raggiungibile): da verificare sul cluster. Il gitops va riallineato a ogni deploy (vedi <a href="interno-processo.html#regole">Processo</a>).</p>
+<div class="filters" role="group" aria-label="Filtra per responsabile" id="filters"></div>
+<div class="table-wrap"><table class="spec" id="svc-table">
+  <thead><tr><th scope="col">Servizio</th><th scope="col">Dominio</th><th scope="col">Versione su srmlab</th><th scope="col">Responsabile</th></tr></thead>
+  <tbody></tbody>
+</table></div>
+</section>
+
+<section id="infrastruttura"><p class="section-label">Senza responsabile</p><h2>Infrastruttura e componenti di terze parti.</h2><p class="intro">Tutti i servizi applicativi hanno un responsabile; i componenti qui sotto no. Da Keycloak, APISIX e Kafka dipendono tutti i servizi.</p>
+<div class="table-wrap"><table class="spec">
+  <thead><tr><th scope="col">Namespace</th><th scope="col">Pod</th><th scope="col">A cosa serve</th></tr></thead>
+  <tbody>
+    <tr><td class="mono">fnd</td><td>keycloak-0, keycloak-operator<small>26.6.2</small></td><td>autenticazione, realm <code>moova</code> e <code>demo</code> <span class="badge b-low">critico</span></td></tr>
+    <tr><td class="mono">fnd</td><td>apisix, apisix-etcd-0/1/2</td><td>gateway API <span class="badge b-low">critico</span></td></tr>
+    <tr><td class="mono">kafka</td><td>srm-broker-100, srm-controller-0/1/2, entity e cluster operator<small>Strimzi 1.2.0, Kafka 4.3.1</small></td><td>bus degli eventi <span class="badge b-low">critico</span></td></tr>
+    <tr><td class="mono">kafka</td><td>kafka-ui</td><td>consultazione dei topic</td></tr>
+    <tr><td class="mono">srm</td><td>nifi-0<small>NiFi 2.12.0</small></td><td>flussi di integrazione</td></tr>
+    <tr><td class="mono">srm</td><td>osrm, osrm-rail<small>v26.10.0</small></td><td>percorrenze stradali e ferroviarie della UI</td></tr>
+    <tr><td class="mono">srm</td><td>otp2<small>2.10.0</small></td><td>routing di ripiego, spento nella UI (<code>VITE_OTP2_ENABLED=false</code>)</td></tr>
+    <tr><td class="mono">mysql</td><td>mysql8-0<small>8.0.40</small></td><td>database MySQL</td></tr>
+    <tr><td class="mono">llm</td><td>ollama<small>0.34.3</small></td><td>modelli locali per pyp-assistant</td></tr>
+    <tr><td class="mono">superset</td><td>superset-web-server, superset-operator<small>6.1.0</small></td><td>reportistica</td></tr>
+    <tr><td class="mono">default</td><td>pg-relay<small>socat</small></td><td>ponte verso l'RDS PostgreSQL</td></tr>
+    <tr><td class="mono">fnd</td><td>echo</td><td>pod di prova del gateway</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section id="da-chiarire"><p class="section-label">Da chiarire</p><h2>Cinque punti aperti.</h2>
+<div class="cards four">
+  <div class="card warn"><h3>Senza responsabile</h3><p>srm-smartservices-api-jobmanager, installato il 27/11 dalla pipeline di <code>main</code>, non ha un responsabile indicato.</p></div>
+  <div class="card warn"><h3>Doppia responsabilità</h3><p>Su servicerunmonitoring, stream-servicerunstate e reservevehicle (Fabrizio / Andrea): chi firma il quality gate?</p></div>
+  <div class="card warn"><h3>Infrastruttura</h3><p>Serve un responsabile, almeno per Keycloak, APISIX e Kafka, da cui dipendono tutti i servizi.</p></div>
+  <div class="card warn"><h3>Gitops da riallineare</h3><p>I values di srmlab sono indietro su metà dei servizi (es. controlaction 0.2.1, anag 1.1.0, servicerunmonitoring 1.20.1, api-network 0.7.0, staffcoverage 0.6.0): chi installa da <code>main</code> con il values del repo non riporta il tag nel gitops.</p></div>
+  <div class="card warn"><h3>Fuori dal flusso</h3><p>La UI dalla 1.34.0 usa l'immagine della pipeline di <code>main</code>, ma l'<code>helm upgrade</code> è ancora a mano. L'archivio vehiclelocation è costruito sulla postazione: il repo va creato con ServiceNow.</p></div>
+</div>
+<div class="next" style="margin-top:28px"><a href="interno-processo.html"><small>Interno</small>Processo di lavoro</a><a href="interno-stato.html"><small>Interno</small>Stato dell'arte</a></div>
+</section>
+
+<footer>MOOVA SRM - Responsabilità dei servizi · fonte: srm-progettazioni/STATO-SRMLAB.md, versioni del 29/11/2026 da codice e gitops, da verificare sul cluster (ultima lettura dal cluster il 18/11 alle 14:00)</footer></div></main>
+<script>
+// Dati di STATO-SRMLAB.md §2: aggiornare qui quando cambia una versione o un responsabile
+const SERVICES = [
+  ['srm-filestore-api-document', '0.4.0', ['Andrea']],
+  ['srm-interface-gtfs', '0.2.0 (0 repliche)', ['Antonino']],
+  ['srm-networkmanagement-api-network', '0.10.0', ['Antonino']],
+  ['srm-servicerunmanagement-api-alternativeservice', '1.3.0', ['Andrea']],
+  ['srm-servicerunmanagement-api-anag', '2.0.0', ['Andrea']],
+  ['srm-servicerunmanagement-api-controlaction', '0.3.0', ['Fabrizio']],
+  ['srm-servicerunmanagement-api-reservevehicle', '2.1.0', ['Andrea', 'Fabrizio']],
+  ['srm-servicerunmanagement-api-servicerunlive', '0.2.0', ['Fabrizio']],
+  ['srm-servicerunmanagement-api-servicerunmonitoring', '2.1.1', ['Fabrizio', 'Andrea']],
+  ['srm-servicerunmanagement-api-staffcoverage', '0.7.0', ['Fabrizio']],
+  ['srm-servicerunmanagement-api-vehiclelocation', '0.1.0 (a mano)', ['Antonino']],
+  ['srm-servicerunmanagement-simulator (+ -demo)', '0.8.0', ['Antonino']],
+  ['srm-servicerunmanagement-stream-servicerunstate', '0.9.0', ['Fabrizio', 'Andrea']],
+  ['srm-servicerunmanagement-ui-servicerunmonitoring', '1.39.0', ['Stefano']],
+  ['srm-skillmaintenance-api-medicalcheck', '0.2.0', ['Francesco']],
+  ['srm-skillmaintenance-api-personnel', '0.2.0', ['Francesco']],
+  ['srm-skillmaintenance-api-qualification', '0.2.0', ['Francesco']],
+  ['srm-skillmaintenance-api-training', '0.2.0', ['Francesco']],
+  ['srm-smartservices-api-dictionary', '0.2.0', ['Francesco']],
+  ['srm-smartservices-api-jobmanager', '0.1.1', []],
+  ['srm-smartservices-api-notification', '0.4.0', ['Stefano']],
+  ['srm-smartservices-api-profilemanager', '0.6.0', ['Stefano']],
+  ['srm-smartservices-api-publisher', '0.1.2', ['Stefano']],
+  ['srm-smartservices-pyp-assistant', '0.14.1', ['Antonino']],
+  ['tpm-skillmaintenance-api-data', '1.9.0-srmlab', ['Cristiano']]
+];
+const COLORS = { Andrea: '#2563eb', Antonino: '#0f8a78', Fabrizio: '#7c3aed', Francesco: '#b96a12', Stefano: '#db2777', Cristiano: '#475569' };
+const DOMAINS = { servicerunmanagement: 'Gestione corse', skillmaintenance: 'Abilitazioni', smartservices: 'Smart services', filestore: 'Documenti', networkmanagement: 'Rete' };
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const avatar = name => `<span class="avatar" style="background:${COLORS[name] || '#64748b'}" aria-hidden="true">${esc(name.slice(0, 2).toUpperCase())}</span>`;
+const domainOf = repo => DOMAINS[repo.split('-')[1]] || '—';
+
+const people = Object.keys(COLORS).map(name => ({ name, services: SERVICES.filter(s => s[2].includes(name)) }))
+  .sort((a, b) => b.services.length - a.services.length || a.name.localeCompare(b.name));
+
+document.getElementById('svc-count').textContent = SERVICES.length;
+document.getElementById('people-cards').innerHTML = people.map(p => {
+  const shared = p.services.filter(s => s[2].length > 1).length;
+  return `<button type="button" class="card" data-person="${esc(p.name)}" style="text-align:left;font:inherit;cursor:pointer;color:inherit">
+    <div class="person" style="margin-bottom:10px">${avatar(p.name)}<h3 style="margin:0">${esc(p.name)}</h3></div>
+    <div class="num">${p.services.length}<small>${p.services.length === 1 ? 'servizio' : 'servizi'}</small></div>
+    <p>${shared ? `di cui ${shared} in condiviso` : 'tutti in esclusiva'}</p></button>`;
+}).join('');
+
+const tbody = document.querySelector('#svc-table tbody');
+tbody.innerHTML = SERVICES.map(([repo, version, owners]) => `<tr data-owners="${esc(owners.join('|'))}">
+  <td class="mono">${esc(repo)}</td><td>${esc(domainOf(repo))}</td><td class="mono">${esc(version)}</td>
+  <td><div class="people">${owners.map(o => `<span class="person">${avatar(o)}${esc(o)}</span>`).join('')}${owners.length > 1 ? ' <span class="badge b-mid">doppia</span>' : ''}${owners.length ? '' : '<span class="badge b-low">da indicare</span>'}</div></td></tr>`).join('');
+
+const filters = document.getElementById('filters');
+filters.innerHTML = ['Tutti'].concat(people.map(p => p.name)).map(n =>
+  `<button type="button" data-filter="${esc(n)}" aria-pressed="${n === 'Tutti'}">${esc(n)}</button>`).join('');
+function applyFilter(name) {
+  filters.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filter === name)));
+  tbody.querySelectorAll('tr').forEach(tr => { tr.hidden = name !== 'Tutti' && !tr.dataset.owners.split('|').includes(name); });
+}
+filters.addEventListener('click', e => { const b = e.target.closest('button'); if (b) applyFilter(b.dataset.filter); });
+document.getElementById('people-cards').addEventListener('click', e => {
+  const c = e.target.closest('[data-person]'); if (!c) return;
+  applyFilter(c.dataset.person);
+  document.getElementById('servizi').scrollIntoView({ behavior: 'smooth' });
+});
+</script>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>

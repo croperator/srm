@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOOVA SRM - Stato dell'arte</title>
+<link rel="stylesheet" href="css/interno.css">
+</head>
+<body data-nav="int-stato" data-nav-title="Stato dell'arte" data-nav-note="Pagina interna">
+<script src="js/srm-nav.js"></script>
+<main data-i18n-ignore><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Interno · Stato dell'arte</p><h1>Quanto è maturo SRM, pezzo per pezzo.</h1><p class="lead">I processi acquisiscono, elaborano e salvano i dati; le funzionalità li mostrano, con le loro API. Una funzionalità non può essere più matura dei processi obbligatori da cui legge.</p><div class="tag-row"><span class="tag internal">Uso interno</span><span class="tag primary">Scala TRL · ISO 16290</span><span class="tag" id="tag-agg">Verificato sul cluster</span></div></header>
+
+<section id="maturita">
+<div id="allarmi"></div>
+<div id="nota-agg" style="margin-bottom:20px"></div>
+<div class="tabs" role="tablist" aria-label="Vista">
+  <button type="button" role="tab" id="tab-funzionalita" aria-controls="pane" data-vista="funzionalita">Funzionalità</button>
+  <button type="button" role="tab" id="tab-processi" aria-controls="pane" data-vista="processi">Processi</button>
+</div>
+<div id="pane" role="tabpanel">
+  <p class="intro" id="vista-intro"></p>
+  <div class="legend-row">
+    <span><i class="dot dot-srm"></i>su srmlab</span><span><i class="dot dot-cli"></i>presso il cliente (Trenord, salvo indicazione)</span><span><i class="dot dot-cli dot-plus"></i><i class="plus-tail"></i>7+ in produzione, livello da precisare</span><span><i class="dot dot-none"></i>da valutare</span>
+    <details class="scale-help"><summary>La scala TRL</summary><div class="table-wrap"><table class="spec" id="scala"><thead><tr><th scope="col">TRL</th><th scope="col">Definizione</th><th scope="col">In SRM</th></tr></thead><tbody></tbody></table></div>
+      <p class="fine">Technology Readiness Level: scala nata alla NASA e normata dalla ISO 16290. Su Trenord girano le versioni e le sorgenti di Trenord: il livello su Trenord non dice nulla della versione su srmlab, e viceversa.</p></details>
+  </div>
+  <div class="matrix" id="matrix" role="table" aria-label="Maturità"></div>
+  <h2 class="details-title" id="dettaglio-titolo">Dettaglio</h2>
+  <div id="details"></div>
+</div>
+</section>
+
+<footer>MOOVA SRM - Stato dell'arte · dati in content/maturita.js, fonte srm-progettazioni/STATO-SRMLAB.md</footer></div></main>
+<script src="content/maturita.js"></script>
+<script>
+(function () {
+  const D = window.SRM_MATURITA;
+  const PROC = Object.fromEntries(D.processi.map(p => [p.id, p]));
+  const SCALA = Object.fromEntries(D.scala.map(s => [s[0], s]));
+  const STATO = { buono: 'b-ok', medio: 'b-mid', debole: 'b-low', assente: 'b-none' };
+  const GRAV = { alta: 'high', media: '', bassa: 'low' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const INTRO = {
+    funzionalita: 'Una riga per funzionalità di presentazione: la visualizzazione con le API e i dati che usa. Clic su una riga per il dettaglio.',
+    processi: 'Una riga per processo: acquisizione, elaborazione e salvataggio dei dati. Le funzionalità leggono da qui.'
+  };
+
+  document.getElementById('tag-agg').textContent = 'Aggiornato il ' + D.aggiornato;
+  document.querySelector('#scala tbody').innerHTML = D.scala.map(s =>
+    `<tr><td><b>${s[0]}</b></td><td>${esc(s[1])}</td><td>${esc(s[2])}</td></tr>`).join('');
+
+  // processi obbligatori sotto il livello della funzionalita' su srmlab
+  function vincoli(f) {
+    if (!f.dipende || f.trl.srmlab == null || f.dipendenzePresunte) return [];
+    return f.dipende.filter(d => !d.opzionale && PROC[d.id] && PROC[d.id].trl.srmlab != null && PROC[d.id].trl.srmlab < f.trl.srmlab);
+  }
+
+  function trlText(t) {
+    if (t.srmlab == null && !t.srmlabNota && t.cliente == null && !t.clienteNota) return 'da valutare';
+    const nome = t.clienteNome || 'Trenord';
+    const cli = t.cliente != null ? nome + ' ' + t.cliente + (t.clientePiu ? '+' : '') : (t.clienteNota ? nome + ' ' + t.clienteNota : null);
+    const srm = t.srmlab != null ? 'srmlab ' + t.srmlab : (t.srmlabNota ? 'srmlab ' + t.srmlabNota : null);
+    return [srm, cli].filter(Boolean).join(' · ');
+  }
+  const avviso = x => x.avviso ? ` <span class="badge ${x.avviso[1] === 'alta' ? 'b-low' : 'b-mid'}">${esc(x.avviso[0])}</span>` : '';
+  // raggruppa per area nell'ordine di prima comparsa, valutate prima delle altre dentro l'area
+  function ordina(list) {
+    const aree = [...new Set(list.map(x => x.area || ''))];
+    return list.map((x, i) => [x, i]).sort((a, b) => aree.indexOf(a[0].area || '') - aree.indexOf(b[0].area || '') || a[1] - b[1]).map(p => p[0]);
+  }
+
+  // riga della matrice: 9 celle, pallino pieno = srmlab, vuoto = cliente, linea tra i due
+  function scaleCells(t, mini, bad) {
+    const a = t.srmlab, b = t.cliente;
+    const lo = Math.min(a ?? 99, b ?? 99), hi = Math.max(a ?? 0, b ?? 0);
+    let html = '';
+    for (let n = 1; n <= 9; n++) {
+      const span = a != null && b != null && n > lo && n <= hi;
+      let dot = '';
+      const srm = `dot dot-srm${bad ? ' dot-bad' : ''}`;
+      if (n === a && n === b) dot = `<i class="${srm} dot-both"></i>`;
+      else if (n === a) dot = `<i class="${srm}"></i>`;
+      else if (n === b) dot = `<i class="dot dot-cli${t.clientePiu ? ' dot-plus' : ''}"></i>`;
+      const plus = t.clientePiu && b != null && n > b;
+      html += `<span class="cell${span ? ' span' : ''}${plus ? ' plus' : ''}" ${mini ? '' : `title="TRL ${n}: ${esc(SCALA[n][1])}"`}>${dot || '<i class="tick"></i>'}</span>`;
+    }
+    return html;
+  }
+
+  function matrix(list, vista) {
+    const head = `<div class="mx-row mx-head" role="row"><span role="columnheader" class="mx-name">${vista === 'processi' ? 'Processo' : 'Funzionalità'}</span>
+      <span class="mx-scale" role="columnheader">${D.scala.map(s => `<span class="cell" title="${esc(s[1])}">${s[0]}</span>`).join('')}</span>
+      <span class="mx-next" role="columnheader">Prossimo passo</span></div>`;
+    let area = null;
+    const rows = list.map(x => {
+      const none = x.trl.srmlab == null && x.trl.cliente == null;
+      const group = x.area && x.area !== area ? `<div class="mx-group" role="row"><span role="cell">${esc(area = x.area)}</span></div>` : '';
+      const warn = (vista === 'funzionalita' && vincoli(x).length ? ' <span class="badge b-low" title="sopra il livello di un processo da cui legge">!</span>' : '') + avviso(x);
+      return group + `<a class="mx-row${none ? ' none' : ''}" role="row" href="#${vista[0]}-${x.id}">
+        <span class="mx-name" role="cell"><b>${esc(x.nome)}</b>${warn}<small>${esc(trlText(x.trl))}</small></span>
+        <span class="mx-scale" role="cell" aria-label="${esc(trlText(x.trl))}">${none ? `<span class="none-bar">${esc(x.trl.srmlabNota ? trlText(x.trl) : 'da valutare')}</span>` : scaleCells(x.trl, false, x.avviso && x.avviso[1] === 'alta')}</span>
+        <span class="mx-next" role="cell">${esc(x.prossimo || '')}</span></a>`;
+    }).join('');
+    return head + rows;
+  }
+
+  function elementi(rows) {
+    if (!rows || !rows.length) return '';
+    return `<h4>Elemento per elemento</h4><div class="table-wrap"><table class="spec"><thead><tr><th scope="col">Elemento</th><th scope="col">Backend</th><th scope="col">Stato</th><th scope="col">Perché</th></tr></thead><tbody>${
+      rows.map(r => `<tr><th scope="row">${esc(r[0])}</th><td>${esc(r[1])}</td><td><span class="badge ${STATO[r[2]]}">${esc(r[2])}</span></td><td>${esc(r[3]) || '—'}</td></tr>`).join('')}</tbody></table></div>`;
+  }
+  function problemi(rows) {
+    if (!rows || !rows.length) return '';
+    return `<h4>Problemi aperti</h4><ol class="issues">${rows.map(r => `<li class="${GRAV[r[0]]}"><b>${esc(r[1])}</b><p>${esc(r[2])}</p></li>`).join('')}</ol>`;
+  }
+  function dipendenze(f) {
+    if (!f.dipende) return '';
+    const v = vincoli(f).map(d => d.id);
+    return `<h4>Processi da cui legge${f.dipendenzePresunte ? ' <span class="badge b-none">presunti, da confermare</span>' : ''}</h4><div class="deps">${
+      f.dipende.map(d => { const p = PROC[d.id]; const t = p.trl.srmlab;
+        return `<a class="dep${v.includes(d.id) ? ' bad' : ''}" href="#p-${p.id}"><b>${esc(p.nome)}</b><span>${t == null ? 'da valutare' : 'TRL ' + t + ' su srmlab'}${d.opzionale ? ' · opzionale' : ''}</span></a>`; }).join('')}</div>${
+      v.length ? `<div class="note warn"><div><strong>Livello sopra i processi</strong><p>La funzionalità è dichiarata a TRL ${f.trl.srmlab} su srmlab, ma legge da processi obbligatori a un livello più basso: va rivista una delle due valutazioni.</p></div></div>` : ''}`;
+  }
+
+  function detail(x, vista) {
+    const none = x.trl.srmlab == null && x.trl.cliente == null;
+    const livelli = x.livelli ? `<div class="cards two">${x.livelli.srmlab ? `<div class="card accent"><div class="num">TRL ${x.trl.srmlab}</div><h3>Su srmlab</h3><p>${esc(x.livelli.srmlab)}</p></div>` : ''}${x.livelli.cliente ? `<div class="card ok"><div class="num">TRL ${x.trl.cliente}${x.trl.clientePiu ? '+' : ''}</div><h3>Su ${esc(x.trl.clienteNome || 'Trenord')}</h3><p>${esc(x.livelli.cliente)}</p></div>` : ''}</div>` : '';
+    const body = none && !x.trl.srmlabNota
+      ? `<p class="muted">Non ancora valutata. La valutazione si fa una voce alla volta, guardando ${vista === 'processi' ? 'fonte, acquisizione, validazione, salvataggio e consumatori del dato' : 'il frontend insieme al backend che la serve'}, e verificando sul cluster.</p>`
+      : `${x.sintesi ? `<p>${esc(x.sintesi)}</p>` : ''}${livelli}`;
+    return `<details class="item" id="${vista[0]}-${x.id}">
+      <summary><span class="it-name"><b>${esc(x.nome)}</b><small>${esc(x.cosa || x.area || '')}</small></span>
+        <span class="mini" aria-hidden="true">${none ? '' : scaleCells(x.trl, true, x.avviso && x.avviso[1] === 'alta')}</span>
+        <span class="sum-badges"><span class="badge ${none ? 'b-none' : 'b-raci'}">${esc(trlText(x.trl))}</span>${avviso(x)}</span></summary>
+      <div class="it-body">
+        ${x.servizi && x.servizi.length ? `<div class="chips">${x.servizi.map(s => `<span class="chip">${esc(s)}</span>`).join('')}</div>` : ''}
+        ${body}
+        ${vista === 'funzionalita' ? dipendenze(x) : utilizzatori(x)}
+        ${elementi(x.elementi)}${problemi(x.problemi)}
+        ${x.prossimo ? `<div class="note"><div><strong>Prossimo passo</strong><p>${esc(x.prossimo)}</p></div></div>` : ''}
+        ${x.daCodice ? `<p class="fine">Valutato dal codice locale e dal gitops il ${esc(x.daCodice)}: da verificare sul cluster.${x.verificato ? ` Ultima verifica sul cluster il ${esc(x.verificato)}.` : ''}</p>` : (x.verificato ? `<p class="fine">Verificato sul cluster il ${esc(x.verificato)}.</p>` : '')}
+      </div></details>`;
+  }
+  function utilizzatori(p) {
+    const fs = D.funzionalita.filter(f => (f.dipende || []).some(d => d.id === p.id));
+    if (!fs.length) return '';
+    return `<h4>Funzionalità che lo usano</h4><div class="deps">${fs.map(f => `<a class="dep" href="#f-${f.id}"><b>${esc(f.nome)}</b><span>${esc(trlText(f.trl))}${f.dipendenzePresunte ? ' · presunta' : ''}</span></a>`).join('')}</div>`;
+  }
+
+  document.getElementById('nota-agg').innerHTML = D.nota ? `<div class="note"><div><strong>Come leggere questa versione</strong><p>${esc(D.nota)}</p></div></div>` : '';
+  document.getElementById('allarmi').innerHTML = (D.allarmi || []).map(a =>
+    `<div class="alarm" role="alert"><strong>${esc(a.titolo)}</strong><p>${esc(a.testo)}${a.link ? ` <a href="${esc(a.link)}">Dettaglio</a>` : ''}</p></div>`).join('');
+
+  let vista = null;
+  function show(v, openId) {
+    if (v !== vista) {
+      vista = v;
+      const list = ordina(v === 'processi' ? D.processi : D.funzionalita);
+      document.querySelectorAll('[role=tab]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.vista === v)));
+      document.getElementById('vista-intro').textContent = INTRO[v];
+      document.getElementById('matrix').innerHTML = matrix(list, v);
+      document.getElementById('dettaglio-titolo').textContent = v === 'processi' ? 'Dettaglio dei processi' : 'Dettaglio delle funzionalità';
+      document.getElementById('details').innerHTML = list.map(x => detail(x, v)).join('');
+    }
+    if (openId) {
+      const el = document.getElementById(openId);
+      if (el) { el.open = true; requestAnimationFrame(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' })); }
+    }
+  }
+  function fromHash() {
+    const h = location.hash.slice(1);
+    if (h === 'processi' || h.startsWith('p-')) show('processi', h.startsWith('p-') ? h : null);
+    else show('funzionalita', h.startsWith('f-') ? h : null);
+  }
+  document.querySelector('.tabs').addEventListener('click', e => {
+    const b = e.target.closest('[data-vista]'); if (!b) return;
+    history.replaceState(null, '', '#' + b.dataset.vista); show(b.dataset.vista);
+  });
+  window.addEventListener('hashchange', fromHash);
+  fromHash();
+})();
+</script>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>
