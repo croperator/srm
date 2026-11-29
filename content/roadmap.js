@@ -26,11 +26,12 @@ window.ROADMAP_CONTENT = {
   { id: "f33", badge: "Fase 3.1", title: "Reoprting & KPI", when: "T3 2026 · da set", color: "#e0a63f" },
   { id: "skill", badge: "Fase 4", title: "Porting SKILL Maintenance", when: "T4 2026", color: "#0f8a78" },
   { id: "f51", badge: "Fase 5.1", title: "Realizzazione strumenti evoluti", when: "T4 2026", color: "#b9711a" },
-  { id: "f52", badge: "Fase 5.2", title: "Realizzazione modello rete e composizione", when: "T4 2026", color: "#cf8a28" },
+  { id: "f52", badge: "Fase 5.2", title: "Realizzazione modello rete", when: "T4 2026", color: "#cf8a28" },
   { id: "f53", badge: "Fase 5.3", title: "Applicazione Mobile", when: "T4 2026", color: "#c2410c" },
-  { id: "f531", badge: "Fase 5.4", title: "Applicazione Mobile — evoluzioni", when: "T4 2026", color: "#c2410c" },
-  { id: "f6", badge: "Fase 6", title: "Regia, gestione operativa, console e porting", when: "T1 2027", color: "#9333a8" },
-  { id: "f7", badge: "Fase 7", title: "AI assistant - ampliamento", when: "T1 2027", color: "#6d4ad1" }
+  { id: "f531", badge: "Fase 5.4", title: "Applicazione Mobile — evoluzioni", when: "T1 2027", color: "#c2410c" },
+  { id: "f55", badge: "Fase 5.5", title: "Funzionalità trasversali", when: "T1 2027", color: "#0e7490" },
+  { id: "f6", badge: "Fase 6", title: "Regia, gestione operativa, console e porting", when: "T2 2027", color: "#9333a8" },
+  { id: "f7", badge: "Fase 7", title: "AI assistant - ampliamento", when: "T2 2027", color: "#6d4ad1" }
   ],
 
   stations: {
@@ -65,7 +66,7 @@ window.ROADMAP_CONTENT = {
       desc: "Deploy sul nuovo ambiente." },
     { title: "Solution Assessment", short: "& Cybersecurity Compliance", tags: [], status: "done",
       desc: "Solution assessment e cybersecurity compliance." },
-    { title: "CI/CD", short: "Build e release su ECR", tags: ["pipeline", "SonarQube", "Trivy", "ECR"], status: "wip",
+    { title: "CI/CD", short: "Build e release su ECR", tags: ["pipeline", "SonarQube", "Trivy", "ECR"], status: "done",
       desc: "Pipeline di CI/CD: la build viene fatta e l'immagine viene rilasciata su Amazon ECR solo al superamento dei controlli SonarQube e Trivy." },
     { title: "SAST", short: "Integrato in tutte le pipeline", tags: ["cybersecurity", "SAST", "SonarQube"], status: "done",
       desc: "SAST (Static Application Security Testing) integrato in tutte le pipeline: analizza codice sorgente, bytecode o binari senza eseguirli, cercando vulnerabilità note come SQL injection, XSS, hardcoded secrets e buffer overflow. Si esegue presto nel ciclo di sviluppo (shift-left)." },
@@ -75,7 +76,7 @@ window.ROADMAP_CONTENT = {
       desc: "Definizione strumenti di monitoraggio." },
     { title: "Integrazione Foundation", short: "Foundation", tags: [], status: "done",
       desc: "Integrazione Foundation." },
-    { title: "Multitenant applicativo", short: "Più aziende, una piattaforma", tags: ["multitenant"], status: "",
+    { title: "Multitenant applicativo", short: "Più aziende, una piattaforma", tags: ["multitenant"], status: "done",
       desc: "Realizzazione del multitenant applicativo: più aziende servite dalla stessa installazione SRM, con dati e configurazioni separati per tenant." }
     ],
 
@@ -91,45 +92,33 @@ window.ROADMAP_CONTENT = {
     { title: "Prog. corrispondenze", short: "Coincidenze su hub", tags: ["progettazione", "servicerunmonitoring"], status: "done",
       desc: "Progettazione del tracciamento coincidenze su hub." },
     { title: "Prog. composizione", short: "Materiale rotabile", tags: ["progettazione", "anagrafica"], status: "done",
-      desc: "Progettazione della configurazione materiale rotabile per corsa." },
-      { title: "Prog. Smart Workflow Mgr", short: "Checklist configurabili", tags: ["nuovo FE/BE", "configurabile"], status: "wip",
-      desc: "Progettazione Smart Workflow Manager: task riutilizzabili come checklist. Template admin, item con severità/criticità, allegati come evidenza." },
-    { title: "Mockup Coinc. Tabella", short: "Mockup", tags: [], status: "wip",
-      desc: "Mockup coincidenze in vista tabella." },
-    { title: "Mockup Coinc. Mappa", short: "Mockup", tags: [], status: "wip",
-      desc: "Mockup coincidenze in vista mappa." }
+      desc: "Progettazione della configurazione materiale rotabile per corsa." }
     ],
 
     "f51": [
-    { title: "Applicazione - Notifiche", short: "Notifiche", tags: [], status: "wip",
-      desc: "Notifiche applicazione." },
     { title: "Tutorial AI", short: "Onboarding", tags: [], status: "done",
       desc: "Tutorial AI." },
     { title: "Linearizzata multimodale", short: "Vista linearizzata", tags: [], status: "wip",
       desc: "Vista linearizzata multimodale." },
-    { title: "Invio Ticket", short: "Segnalazioni dallo strumento", tags: ["ticketing"], status: "wip",
+    { title: "Invio Ticket", short: "Segnalazioni dallo strumento", tags: ["ticketing"], status: "done",
       desc: "Apertura e invio di segnalazioni (ticket) direttamente dallo strumento operativo." },
-    { title: "Processo di Triage", short: "Smistamento segnalazioni", tags: ["triage", "troubleshooting"], status: "wip",
-      desc: "Smistamento automatico delle segnalazioni verso il canale di risoluzione corretto." },
-    { title: "Staff Coverage", short: "Copertura del personale", tags: ["nuovo FE/BE", "personale", "assenze"], status: "wip",
-      desc: "Nuovo strumento per il personale dei gruppi di lavoro: dipendenti, ruoli operativi, assenze inserite dai dipendenti stessi e copertura per ruolo, cioè quanti presenti ci sono rispetto al minimo richiesto, giorno per giorno." }
+    { title: "Prog. Smart Workflow Mgr", short: "Checklist configurabili", tags: ["nuovo FE/BE", "configurabile"], status: "wip",
+      desc: "Progettazione Smart Workflow Manager: task riutilizzabili come checklist. Template admin, item con severità/criticità, allegati come evidenza." }
     ],
 
     "f52": [
     { title: "Real. modello rete", short: "Implementazione rete", tags: ["network MS", "BE"], status: "wip",
       desc: "Implementazione del modello dati di rete progettato in fase 3." },
-    { title: "Real. hub interscambio", short: "Implementazione hub", tags: ["network MS", "FE/BE"], status: "",
+    { title: "Real. hub interscambio", short: "Implementazione hub", tags: ["network MS", "FE/BE"], status: "wip",
       desc: "Implementazione degli hub multimodali e connessioni tra modalità." },
     { title: "Real. corrispondenze", short: "Coincidenze real-time", tags: ["servicerunmonitoring", "real-time"], status: "wip",
-      desc: "Implementazione del tracciamento real-time delle coincidenze su hub." },
-    { title: "Real. composizione", short: "Composizione materiali", tags: ["nuovo FE/BE", "anagrafica"], status: "wip",
-      desc: "Implementazione della gestione composizione materiale rotabile per corsa." }
+      desc: "Implementazione del tracciamento real-time delle coincidenze su hub." }
     ],
 
     "f33": [
     { title: "Superset", short: "Analytics engine", tags: ["analytics"], status: "done",
       desc: "Integrazione di Apache Superset con le dashboard Monitoraggio corse e Accessi SRM." },
-    { title: "KPI Dashboard", short: "Indicatori di servizio", tags: ["KPI"], status: "wip",
+    { title: "KPI Dashboard", short: "Indicatori di servizio", tags: ["KPI"], status: "done",
       desc: "Dashboard di indicatori chiave di prestazione del servizio." }
     ],
 
@@ -167,7 +156,9 @@ window.ROADMAP_CONTENT = {
 
     "f53": [
     { title: "Porting App AS IS", short: "Funzioni Trenord attuali", tags: ["porting", "app"], status: "wip",
-      desc: "Porting delle funzionalità ad oggi disponibili per Trenord, con attestazione e invio localizzazioni e percorso." }
+      desc: "Porting delle funzionalità ad oggi disponibili per Trenord, con attestazione e invio localizzazioni e percorso." },
+    { title: "Notifiche", short: "Notifiche", tags: [], status: "wip",
+      desc: "Notifiche applicazione." }
     ],
 
     "f531": [
@@ -175,6 +166,15 @@ window.ROADMAP_CONTENT = {
       desc: "Estensione capabilities app: deviazioni, attestazione SRM, calcolo KM, invio andamenti, attestazione automatica, notifiche di lettura. Estensione sistema di terra." },
     { title: "Altre capabilities App", short: "Lista/dettaglio corsa, alert", tags: ["app", "alert"], status: "",
       desc: "Lista corsa, dettaglio corsa (percorso tabellare e grafico, materiale, crew), alert." }
+    ],
+
+    "f55": [
+    { title: "Staff Coverage", short: "Copertura del personale", tags: ["nuovo FE/BE", "personale", "assenze"], status: "wip",
+      desc: "Nuovo strumento per il personale dei gruppi di lavoro: dipendenti, ruoli operativi, assenze inserite dai dipendenti stessi e copertura per ruolo, cioè quanti presenti ci sono rispetto al minimo richiesto, giorno per giorno." },
+    { title: "Processo di Triage", short: "Smistamento segnalazioni", tags: ["triage", "troubleshooting"], status: "wip",
+      desc: "Smistamento automatico delle segnalazioni verso il canale di risoluzione corretto." },
+    { title: "Real. composizione", short: "Composizione materiali", tags: ["nuovo FE/BE", "anagrafica"], status: "wip",
+      desc: "Implementazione della gestione composizione materiale rotabile per corsa." }
     ],
 
     "f7": [
@@ -201,7 +201,6 @@ window.ROADMAP_CONTENT = {
     // ["Prog. hub interscambio", "Prog. corrispondenze"],
     // ["Prog. corrispondenze", "Mockup Coinc. Tabella"],
     // ["Prog. corrispondenze", "Mockup Coinc. Mappa"],
-    ["Nuovo ambiente", "Deploy nuovo ambiente"]
     // ["Prog. modello rete", "Real. modello rete"],
     // ["Prog. hub interscambio", "Real. hub interscambio"],
     // ["Prog. corrispondenze", "Real. corrispondenze"],
