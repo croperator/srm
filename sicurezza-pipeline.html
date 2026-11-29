@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MOOVA SRM - Sicurezza e pipeline</title>
+<link rel="stylesheet" href="css/interno.css">
+<style>
+  /* passi della pipeline GPE, in ordine */
+  .stages{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:12px;counter-reset:s}
+  .stages li{counter-increment:s;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px 16px 14px;position:relative;display:flex;flex-direction:column;gap:8px}
+  .stages li::before{content:counter(s);position:absolute;top:14px;right:14px;width:22px;height:22px;border-radius:50%;background:var(--grey-soft);color:var(--soft);font-size:11.5px;font-weight:700;display:grid;place-items:center}
+  .stages li.sec{border-top:3px solid var(--blue)}.stages li.dep{border-top:3px solid var(--teal)}
+  .stages h3{font-size:14.5px;margin:0;padding-right:28px}.stages p{font-size:13px;color:var(--soft);margin:0}
+  .stages .k{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--mute);font-weight:700}
+  .legend-mini{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--soft);margin:0 0 14px}.legend-mini span{display:flex;gap:6px;align-items:center}
+  .legend-mini i{width:10px;height:10px;border-radius:2px;display:block}.l-sec{background:var(--blue)}.l-dep{background:var(--teal)}
+  .y{color:var(--teal);font-weight:700}.n{color:var(--mute)}.p{color:var(--gold);font-weight:700}
+  .spec td.c small{margin:0}
+  @media (max-width:1100px){.stages{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:640px){.stages{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-nav="sicurezza" data-nav-title="Sicurezza e pipeline" data-nav-note="Architettura">
+<script src="js/srm-nav.js"></script>
+<main data-i18n-ignore><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Architettura · Sicurezza e pipeline</p><h1>SAST, DAST e pipeline: cosa gira davvero.</h1><p class="lead">Ogni servizio SRM passa dalla pipeline aziendale GPE su Azure DevOps: build e test, analisi statica, scansione delle dipendenze, dei segreti e dei manifest, immagine e deploy su srmlab dal solo <code>main</code>. Qui c'è quello che è configurato nei repo, e quello che manca per il quality gate della Reference Architecture.</p><div class="tag-row"><span class="tag primary">Pipeline GPE · Azure DevOps</span><span class="tag">T&amp;L Reference Architecture 2026</span></div></header>
+
+<section id="sintesi"><p class="section-label">In sintesi</p><h2>Le scansioni ci sono, il blocco no.</h2><p class="intro">I controlli girano su tutti i servizi con la pipeline, ma oggi riportano e non fermano: nessuna soglia rompe la build, e il DAST è spento ovunque.</p>
+<div class="cards four">
+  <div class="card ok"><div class="num">17<small>repo con GPE</small></div><h3>Pipeline</h3><p>15 servizi (Java, UI React, assistente Python) più progettazioni e gitops. Senza pipeline: l'archivio vehiclelocation, che non ha ancora il repo.</p></div>
+  <div class="card ok"><div class="num">SAST<small>attivo</small></div><h3>SonarQube</h3><p>Un progetto per repo (<code>gpe.smartserviceprojects.&lt;repo&gt;</code>), con test e coverage. Nessun repo aspetta l'esito del quality gate.</p></div>
+  <div class="card warn"><div class="num">SCA<small>solo report</small></div><h3>Dipendenze e segreti</h3><p>JFrog Xray sull'artefatto, Trivy sulle dipendenze (HIGH e CRITICAL) e sui segreti, Checkov su Dockerfile e manifest. Black Duck e Coverity lato aziendale.</p></div>
+  <div class="card warn"><div class="num">DAST<small>spento</small></div><h3>Scansione dinamica</h3><p>Il template GPE la prevede (Polaris), ma <code>dastScan</code> è <code>false</code> in tutti i repo. Bersaglio previsto: il tenant <code>demo</code>.</p></div>
+</div>
+</section>
+
+<section id="pipeline"><p class="section-label">La pipeline</p><h2>Dal commit a srmlab, in dieci passi.</h2><p class="intro">Stesso template per tutti i servizi, configurato in ogni repo da <code>GPE-variables.yaml</code> e da due punti di aggancio, <code>GPE-pre-build.yaml</code> e <code>GPE-post-build.yaml</code>. Su <code>develop</code> e <code>release</code> l'installazione è solo una prova (<code>--dry-run</code>); su <code>main</code> è vera.</p>
+<div class="legend-mini"><span><i class="l-sec"></i>controllo di sicurezza</span><span><i class="l-dep"></i>rilascio</span></div>
+<ol class="stages">
+  <li><span class="k">Pre-build</span><h3>Ambiente di build</h3><p>JDK 25 cercato sull'agente (il gruppo GPE imposta Java 21); Podman per Testcontainers dove servono i test su database.</p></li>
+  <li><span class="k">Build</span><h3>Compilazione e test</h3><p>Maven <code>clean install</code>, npm <code>test:coverage</code>, pytest: unitari e integrazione su MySQL e PostgreSQL con Testcontainers.</p></li>
+  <li class="sec"><span class="k">SAST</span><h3>SonarQube</h3><p>Sorgenti e test separati, binari e librerie per l'analisi Java, coverage da JaCoCo, Vitest o coverage.xml.</p></li>
+  <li class="sec"><span class="k">SCA</span><h3>JFrog Xray</h3><p><code>xrayScan: true</code> sull'artefatto pubblicato su JFrog.</p></li>
+  <li class="sec"><span class="k">IaC</span><h3>Checkov</h3><p>Dockerfile e manifest Helm (<code>skipCheckov: false</code>), più <code>helm lint</code> del chart.</p></li>
+  <li><span class="k">Immagine</span><h3>Build e push</h3><p>Immagine multi-stage su <code>almaviva.jfrog.io/smartserviceprojects</code>.</p></li>
+  <li class="sec"><span class="k">Post-build</span><h3>Trivy</h3><p>Dipendenze nell'immagine (HIGH e CRITICAL) e segreti nei sorgenti, con versione e checksum fissi. Il passo Trivy del template è disattivato: questo lo sostituisce.</p></li>
+  <li class="dep"><span class="k">Post-build</span><h3>Copia su ECR</h3><p>L'immagine passa da JFrog all'ECR di srmlab, da cui scarica il cluster.</p></li>
+  <li class="dep"><span class="k">Deploy</span><h3>Helm su srmlab</h3><p>Solo da <code>main</code>, con il <code>values-srmlab.yaml</code> del repo e un ServiceAccount con permessi nel solo namespace <code>srm</code>.</p></li>
+  <li class="dep"><span class="k">Verifica</span><h3>Controllo dopo il deploy</h3><p>Stato del rollout entro 300 s (dopo il Job Liquibase) e log del pod.</p></li>
+</ol>
+</section>
+
+<section id="controlli"><p class="section-label">Controlli e Reference Architecture</p><h2>Cosa chiede la RA, cosa c'è.</h2><p class="intro">La T&amp;L Reference Architecture 2026 vuole SAST, SCA e scansione delle immagini in CI/CD (MUST), un quality gate bloccante per il deploy con zero vulnerabilità Critical o High non mitigate (MUST) e un DAST con OWASP ZAP prima del go-live (SHOULD).</p>
+<div class="table-wrap"><table class="spec">
+<thead><tr><th scope="col">Controllo</th><th scope="col">Strumento</th><th scope="col">RA</th><th scope="col">Stato</th><th scope="col">Cosa manca</th></tr></thead>
+<tbody>
+<tr><th scope="row">SAST</th><td>SonarQube</td><td>MUST</td><td><span class="badge b-ok">attivo</span></td><td>Il risultato non ferma la pipeline: nessun repo imposta <code>sonar.qualitygate.wait</code>.</td></tr>
+<tr><th scope="row">SCA</th><td>JFrog Xray, Trivy (vuln), Black Duck</td><td>MUST</td><td><span class="badge b-mid">solo report</span></td><td>Trivy ha <code>continueOnError</code>; Black Duck e Coverity stanno sul portale Polaris, probabilmente agganciati a <code>release</code>: da confermare.</td></tr>
+<tr><th scope="row">Immagine container</th><td>Trivy rootfs sulle librerie dell'immagine</td><td>MUST</td><td><span class="badge b-mid">parziale</span></td><td>Si analizzano le dipendenze dell'applicazione, non lo strato del sistema operativo; la scansione dell'immagine del template è spenta.</td></tr>
+<tr><th scope="row">Segreti</th><td>Trivy secret</td><td>—</td><td><span class="badge b-mid">solo report</span></td><td>Nessun blocco se trova un segreto.</td></tr>
+<tr><th scope="row">IaC</th><td>Checkov, helm lint</td><td>—</td><td><span class="badge b-ok">attivo</span></td><td>—</td></tr>
+<tr><th scope="row">Quality gate 0 Critical/High</th><td>—</td><td>MUST</td><td><span class="badge b-low">assente</span></td><td>Oggi decide il responsabile del servizio guardando gli esiti; manca la soglia automatica prima del deploy.</td></tr>
+<tr><th scope="row">DAST</th><td>Polaris (template GPE)</td><td>SHOULD</td><td><span class="badge b-low">spento</span></td><td><code>dastScan: false</code> ovunque. La prova su servicerunlive (run 6608) non è partita perché <code>dastEndpoint</code> era vuoto.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="repo"><p class="section-label">Repo per repo</p><h2>Configurazione di ogni pipeline.</h2><p class="intro">Dai file GPE di <code>develop</code> nei repo locali (per anag e reservevehicle dal repo GPE). <span class="y">●</span> attivo, <span class="p">●</span> solo report, <span class="n">—</span> assente.</p>
+<div class="table-wrap"><table class="spec">
+<thead><tr><th scope="col">Repo</th><th scope="col">Tipo</th><th scope="col" class="c">Sonar</th><th scope="col" class="c">Xray</th><th scope="col" class="c">Checkov</th><th scope="col" class="c">Trivy</th><th scope="col" class="c">DAST</th><th scope="col">Deploy</th></tr></thead>
+<tbody id="repo-rows"></tbody></table></div>
+<p class="intro" style="margin:14px 0 0;font-size:13.5px">Skill Maintenance 2.0, notification, profilemanager, publisher e jobmanager hanno la pipeline GPE ma i loro repo non sono nel workspace locale: non sono in tabella.</p>
+</section>
+
+<section id="dast"><p class="section-label">DAST</p><h2>Il piano per accenderlo.</h2><p class="intro">La guida DevSecOps vuole un ambiente interno Almaviva mai condiviso con altre attività di sviluppo e mai lato cliente: trenord-dev è escluso, il tenant <code>moova</code> di srmlab è condiviso. Il candidato è il tenant <code>demo</code>, con realm, schemi e topic propri.</p>
+<ol class="rules">
+  <li><strong>Prima prova: servicerunlive come API.</strong><span>Niente database e solo GET: nessun rischio su dati e mail. OpenAPI da <code>/q/openapi</code> con l'URL di APISIX del tenant demo.</span></li>
+  <li><strong>Rete e accesso.</strong><span>Accesso al portale Polaris, rete tra le subnet DevOps e APISIX, risoluzione di <code>*.srmlab.corp</code>, eventuale WAF davanti all'ALB.</span></li>
+  <li><strong>Token dedicato.</strong><span>Client Keycloak nel realm <code>demo</code> con soli ruoli in lettura e durata pari alla scansione, passato da una variabile segreta della pipeline.</span></li>
+  <li><strong>API con scrittura.</strong><span>Snapshot dell'RDS prima di ogni scansione, collection con le sole scritture necessarie, nessun effetto fuori dal tenant.</span></li>
+  <li><strong>UI come web app.</strong><span>Login Selenium con un utente locale del realm <code>demo</code>, senza Entra ID (con MFA lo script non passa).</span></li>
+</ol>
+</section>
+
+<section id="prossimi"><p class="section-label">Prossimi passi</p><h2>Per essere conformi alla RA.</h2>
+<div class="cards">
+  <div class="card warn"><h3>Gate bloccante</h3><p>Quality gate SonarQube atteso dalla pipeline e Trivy con codice di uscita su HIGH e CRITICAL, almeno su <code>release</code> e <code>main</code>; registro delle eccezioni per le vulnerabilità mitigate.</p></div>
+  <div class="card warn"><h3>DAST sul tenant demo</h3><p>Confermare con DevSecOps il bersaglio, poi servicerunlive come prima API e la UI come web app.</p></div>
+  <div class="card warn"><h3>Tutto dalla pipeline</h3><p>Repo e pipeline per vehiclelocation (richiesta ServiceNow); deploy della UI dalla pipeline invece dell'<code>helm upgrade</code> a mano; immagine del sistema operativo scansionata.</p></div>
+</div>
+</section>
+
+<footer>MOOVA SRM - Sicurezza e pipeline · fonte: GPE-variables.yaml, GPE-pre-build.yaml e GPE-post-build.yaml dei repo, gitops cluster/srmlab/PIANO-MULTITENANT.md</footer></div></main>
+<script>
+(function () {
+  // [repo, tipo, sonar, xray, checkov, trivy, dast, deploy]  y = attivo, p = solo report, n = assente
+  const R = [
+    ['srm-filestore-api-document', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-interface-gtfs', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-networkmanagement-api-network', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-alternativeservice', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-anag', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-controlaction', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-reservevehicle', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-servicerunlive', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-servicerunmonitoring', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-staffcoverage', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-api-vehiclelocation', 'Java', 'n', 'n', 'n', 'n', 'n', 'a mano: repo da creare'],
+    ['srm-servicerunmanagement-simulator', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-stream-servicerunstate', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-servicerunmanagement-ui-servicerunmonitoring', 'React', 'y', 'n', 'y', 'p', 'n', 'immagine da main, helm a mano'],
+    ['srm-smartservices-api-dictionary', 'Java', 'y', 'y', 'y', 'p', 'n', 'main → srmlab'],
+    ['srm-smartservices-pyp-assistant', 'Python', 'y', 'y', 'y', 'p', 'n', 'main → srmlab']
+  ];
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const cell = v => `<td class="c">${v === 'y' ? '<span class="y" title="attivo">●</span>' : v === 'p' ? '<span class="p" title="solo report">●</span>' : '<span class="n" title="assente">—</span>'}</td>`;
+  document.getElementById('repo-rows').innerHTML = R.map(r =>
+    `<tr><td class="mono">${esc(r[0])}</td><td>${esc(r[1])}</td>${r.slice(2, 7).map(cell).join('')}<td>${esc(r[7])}</td></tr>`).join('');
+})();
+</script>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>

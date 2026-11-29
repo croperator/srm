@@ -969,6 +969,8 @@
     ["MOOVA SRM - Stato dell'arte", 'MOOVA SRM - State of the art'],
     ['MOOVA SRM - Infrastruttura', 'MOOVA SRM - Infrastructure'],
     ['Infrastruttura', 'Infrastructure'],
+    ['Sicurezza e pipeline', 'Security and pipelines'],
+    ['MOOVA SRM - Sicurezza e pipeline', 'MOOVA SRM - Security and pipelines'],
     ['SRM Lab a confronto', 'SRM Lab compared'],
     ['SRM Lab a confronto con una soluzione simile', 'SRM Lab compared with a similar solution'],
     ['Nodi, RAM e CPU prenotate e usate in SRM Lab e in trenord-dev.', 'Nodes, RAM and CPU reserved and used in SRM Lab and trenord-dev.'],
