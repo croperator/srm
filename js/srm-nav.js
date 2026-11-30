@@ -55,8 +55,8 @@
       { id: 'perche', label: 'Perché SRM', icon: 'LightbulbOutlined', href: 'index.html#perche' },
       { group: 'Architettura', icon: 'HubOutlined', items: [
         { id: 'architettura', label: 'Principi e stack', icon: 'LayersOutlined', href: 'index.html#architettura' },
-        { id: 'infrastruttura', label: 'Confronto infrastrutturale', icon: 'DnsOutlined', href: 'infrastruttura-srm.html' },
-        { id: 'sicurezza', label: 'Sicurezza e pipeline', icon: 'VerifiedUserOutlined', href: 'sicurezza-pipeline.html' }
+        { id: 'sicurezza', label: 'Sicurezza e pipeline', icon: 'VerifiedUserOutlined', href: 'sicurezza-pipeline.html' },
+        { id: 'infrastruttura', label: 'Confronto infrastrutturale', icon: 'DnsOutlined', href: 'infrastruttura-srm.html' }
       ] },
       { id: 'prodotto', label: 'Il prodotto', icon: 'GridViewOutlined', href: 'index.html#prodotto' },
       { id: 'team', label: 'Il team', icon: 'PeopleAltOutlined', href: 'index.html#team' },
