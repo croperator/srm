@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MOOVA SRM - Infrastruttura</title>
+<title>MOOVA SRM - Confronto infrastrutturale</title>
 <style>
   :root{--bg:#f8f9f7;--surface:#fff;--ink:#172033;--soft:#5d6a80;--mute:#8490a2;--line:#dfe5ed;--blue:#2563eb;--blue-soft:#eaf1ff;--teal:#0f8a78;--gold:#b96a12;
     --bar-alloc:#dbe6f7;--bar-req:#78a3ec;--bar-used:#1d4592;--sidebar:264px;--font:Segoe UI,system-ui,-apple-system,Arial,sans-serif;--mono:Consolas,'SFMono-Regular',Menlo,monospace}
@@ -53,10 +53,10 @@
   @media(prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
 </head>
-<body data-nav="infrastruttura" data-nav-title="Infrastruttura" data-nav-note="SRM Lab a confronto">
+<body data-nav="infrastruttura" data-nav-title="Confronto infrastrutturale" data-nav-note="SRM Lab a confronto">
 <script src="js/srm-nav.js"></script>
 <main><div class="inner">
-<header class="hero"><p class="eyebrow"><i></i>Infrastruttura</p><h1>SRM Lab accanto a una soluzione simile.</h1><p class="lead">Due cluster Kubernetes su EKS con gli stessi tipi di istanza on-demand: SRM Lab e trenord-dev. Cambiano il numero di nodi, quanta capacità i pod prenotano e quanta ne usano davvero.</p><div class="tag-row"><span class="tag primary">EKS</span><span class="tag">m6i.2xlarge</span><span class="tag">g4dn.xlarge · NVIDIA T4</span><span class="tag">On-demand</span></div></header>
+<header class="hero"><p class="eyebrow"><i></i>Confronto infrastrutturale</p><h1>SRM Lab accanto a una soluzione simile.</h1><p class="lead">Due cluster Kubernetes su EKS con gli stessi tipi di istanza on-demand: SRM Lab e trenord-dev. Cambiano il numero di nodi, quanta capacità i pod prenotano e quanta ne usano davvero.</p><div class="tag-row"><span class="tag primary">EKS</span><span class="tag">m6i.2xlarge</span><span class="tag">g4dn.xlarge · NVIDIA T4</span><span class="tag">On-demand</span></div></header>
 
 <section id="risorse"><p class="section-label">RAM e CPU</p><h2>Prenotato e usato, sulla stessa scala.</h2><p class="intro">Il binario chiaro è la capacità allocabile, la barra media la somma delle richieste dei pod, la barra scura quello che i pod usano davvero. La scala è la stessa per i due cluster.</p>
 
@@ -107,7 +107,7 @@
 <div class="note"><div><strong>Fotografia di novembre 2026</strong><p>Le richieste e l'allocabile vengono da Kubernetes; l'uso è un valore istantaneo delle metriche dei pod e varia durante la giornata.</p></div></div>
 </section>
 
-<footer>MOOVA SRM - Infrastruttura · SRM Lab e trenord-dev a confronto</footer></div></main>
+<footer>MOOVA SRM - Confronto infrastrutturale · SRM Lab e trenord-dev a confronto</footer></div></main>
 <script>
 // barre e asse dai data-*: la scala (data-max) è la stessa per i cluster dello stesso grafico
 document.querySelectorAll('.chart').forEach(chart=>{
