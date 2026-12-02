@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>MOOVA SRM — Presentazione</title>
+<title>SRM — Presentazione</title>
 <style>
   :root{
     --bg:#fbfbf9; --surface:#ffffff; --ink:#1d1d1b; --ink-soft:#5a5a54; --ink-mute:#86857d;
@@ -62,9 +62,9 @@
   .cap-t{display:block;font-size:14.5px;font-weight:600;margin-bottom:3px}
   .cap-d{display:block;font-size:12.5px;color:var(--ink-soft);line-height:1.5}
 
-  /* "Il prodotto": catalogo per aree con dettaglio immersivo. */
-  #prodotto{padding-top:14px;padding-bottom:14px}
-  #prodotto .sec-intro{margin-bottom:10px}
+  /* "L'asset": catalogo per aree con dettaglio immersivo. */
+  #asset{padding-top:14px;padding-bottom:14px}
+  #asset .sec-intro{margin-bottom:10px}
   .product-filters{position:sticky;top:-14px;z-index:5;display:flex;gap:7px;overflow-x:auto;padding:8px 0 10px;
     margin-bottom:10px;background:linear-gradient(var(--bg) 78%,rgba(251,251,249,0));scrollbar-width:none}
   .product-filters::-webkit-scrollbar{display:none}
@@ -235,9 +235,9 @@
   }
   @media(max-width:500px){.tc-dev .people{display:flex}}
 
-  /* "Metodo di lavoro": le richieste nascono da tre fonti, passano dalla vision del prodotto ed entrano nel ciclo
+  /* "Metodo di lavoro": le richieste nascono da tre fonti, passano dalla vision dell'asset ed entrano nel ciclo
      delle quattro fasi attorno all'IA. Sopra i 900px e' un palco 184x100 (le unita' del viewBox di .flow-lines):
-     fonti in x 0-35, vision del prodotto nel cerchio di centro 61,50 e raggio 14, ciclo nel quadrato x 84-184 con
+     fonti in x 0-35, vision dell'asset nel cerchio di centro 61,50 e raggio 14, ciclo nel quadrato x 84-184 con
      unita' uguali a quelle del palco; percentuali qui sotto e tracciati dell'SVG vanno cambiati insieme.
      Lo script "Metodo di lavoro" accende i blocchi (.is-active) e muove i pallini delle richieste. */
   .method-wrap{max-width:1400px}
@@ -303,7 +303,7 @@
   .src-role{display:flex;align-items:center;gap:.35cqw;font-size:clamp(9.5px,.92cqw,15px);font-weight:600;line-height:1.2;color:var(--c)}
   .src-d{font-size:clamp(9.5px,1cqw,16px);line-height:1.35;color:var(--ink-soft)}
   .src-role .role-badge,.gate-t .role-badge{width:clamp(16px,1.45cqw,24px);height:clamp(16px,1.45cqw,24px);font-size:clamp(7px,.58cqw,10px)}
-  /* vision del prodotto: valuta ogni richiesta prima che entri nel ciclo */
+  /* vision dell'asset: valuta ogni richiesta prima che entri nel ciclo */
   .gate{position:absolute;left:25.543%;top:36%;width:15.217%;aspect-ratio:1;border-radius:50%;display:flex;flex-direction:column;
     align-items:center;justify-content:center;gap:.45cqw;padding:0 1.5cqw;text-align:center;background:var(--surface);
     box-shadow:inset 0 0 0 2px #b3cbea,0 8px 22px rgba(20,30,50,.08);transition:box-shadow .35s}
@@ -361,7 +361,7 @@
   .cycle-core.is-on::before{opacity:1}
   .cycle-core strong{font-size:clamp(11px,2.55cqw,17px);line-height:1.2;color:var(--accent)}
   .cycle-core>span:not(.core-ic){font-size:clamp(9px,1.8cqw,13px);line-height:1.35;color:var(--ink-soft)}
-  /* tablet: fonti affiancate con la parentesi del team, vision del prodotto in una riga, ciclo a cerchi */
+  /* tablet: fonti affiancate con la parentesi del team, vision dell'asset in una riga, ciclo a cerchi */
   @media(max-width:900px){
     .flow{width:auto;aspect-ratio:auto;margin-top:18px;container-type:normal}
     .flow-lines{display:none}
@@ -387,7 +387,7 @@
     .gate-d{font-size:12.5px}
     .gate-ok{right:-3px;top:-3px;width:24px;height:24px}
     .cycle{position:relative;left:auto;top:auto;width:min(100%,640px);margin:40px auto 0}
-    /* dalla vision del prodotto alla prima fase (centro del cerchio in alto a sinistra) */
+    /* dalla vision dell'asset alla prima fase (centro del cerchio in alto a sinistra) */
     .cycle::before{content:'';position:absolute;left:23.5%;top:-40px;height:calc(40px + 3%);border-left:2px dashed #b3cbea}
   }
   /* telefono: sequenza verticale, ogni blocco con il suo cerchio colorato e una linea verso il successivo */
@@ -492,7 +492,7 @@
   @media(min-width:901px) and (max-height:900px){
     .main{padding:0 32px}
     .sec{padding-top:12px;padding-bottom:12px}
-    #perche,#prodotto,#roadmap-sec{padding-top:8px;padding-bottom:8px}
+    #perche,#asset,#roadmap-sec{padding-top:8px;padding-bottom:8px}
 
     #intro .brand{margin-bottom:8px}
     #intro h1{max-width:28ch;font-size:34px;margin-bottom:10px}
@@ -505,12 +505,12 @@
     #perche .vp p{font-size:11px;line-height:1.3}
     #perche .fond-in .sec-label{margin-top:8px!important}
     /* la barra del menu (50 px) toglie spazio: icona e titolo sulla stessa riga, anteprime
-       del prodotto piu' basse, cosi' Perche' SRM e Il prodotto restano in uno schermo */
+       dell'asset piu' basse, cosi' Perche' SRM e L'asset restano in uno schermo */
     #perche .vp{display:grid;grid-template-columns:22px minmax(0,1fr);column-gap:8px;align-items:center;align-content:start}
     #perche .vp .ic{margin-bottom:0}
     #perche .vp h3{margin-bottom:0}
     #perche .vp p{grid-column:1/-1;margin-top:4px}
-    #prodotto .feature-thumb{aspect-ratio:2.6/1}
+    #asset .feature-thumb{aspect-ratio:2.6/1}
   }
   /* Il team e Architettura hanno bisogno di ~900-920 px in versione piena: con la barra del menu
      le loro regole compatte servono fino a 1000 px di altezza della finestra. */
@@ -599,7 +599,7 @@
 <main class="main">
   <section id="intro" class="sec"><div class="inner">
   <div class="wrap">
-    <p class="brand">MOOVA SRM · Smart Real-Time Mobility</p>
+    <p class="brand">SRM · Smart Real-Time Mobility</p>
     <h1>La piattaforma integrata per l'esercizio e le competenze.</h1>
     <p class="lead">Nata nell'area Smart Service for Transport Operator come iniziativa per studiare le nuove tecnologie legate all'intelligenza artificiale e rendere più snella l'introduzione di modifiche nei progetti attivi, SRM riunisce in un unico ecosistema il monitoraggio della circolazione, la gestione operativa del trasporto e il mantenimento delle competenze del personale. Multimodale, modulare e integrabile con i sistemi aziendali, è pensata per soddisfare i clienti: supporta operatori, istruttori e amministratori nei processi quotidiani e nelle decisioni basate sui dati. È multitenant a livello applicativo: una sola installazione serve più aziende, ciascuna con utenti, dati e flussi real-time separati.</p>
     <div class="meta">
@@ -653,9 +653,9 @@
       <span class="std">GTFS / GTFS-RT</span><span class="std">D.Lgs. 247/2010 · Certificato Complementare</span>
     </div></div></div></section>
 <section id="architettura" class="sec"><div class="inner"><div class="arch-head"><div><p class="sec-label">Architettura</p><h2>Cloud-native, API-first ed event-driven</h2></div><div class="arch-compliance">AlmavivA T&amp;L Reference Architecture 2026</div></div><p class="sec-intro">SRM separa i domini operativi in servizi autonomi e integra sala operativa, dati di rete, corse, personale, documenti e funzionalità di IA attraverso contratti versionati ed eventi real-time.</p><div class="archgrid"><div class="archcard"><span class="an">1</span><div><h4>Microservizi per dominio</h4><p>Servizi indipendenti per rete, corse, monitoraggio, scorte, personale, anagrafiche, dizionari e documenti, con responsabilità e cicli di rilascio separati.</p></div></div><div class="archcard"><span class="an">2</span><div><h4>API-first e contratti versionati</h4><p>API REST documentate con OpenAPI; eventi descritti con AsyncAPI e JSON Schema. I consumer dipendono dal contratto, non dall'implementazione.</p></div></div><div class="archcard"><span class="an">3</span><div><h4>Real-time event-driven</h4><p>Kafka e Kafka Streams elaborano eventi operativi, ricostruiscono lo stato delle corse e distribuiscono snapshot e aggiornamenti live.</p></div></div><div class="archcard"><span class="an">4</span><div><h4>Dati isolati per servizio</h4><p>PostgreSQL, PostGIS e pgvector supportano i diversi domini; Liquibase governa gli schemi. Lo stato degli stream usa RocksDB e changelog Kafka.</p></div></div><div class="archcard"><span class="an">5</span><div><h4>Cloud-native e GitOps</h4><p>Container su Kubernetes ed EKS, chart Helm per applicazione e configurazioni per ambiente nel repository GitOps, con immagini distribuite tramite ECR.</p></div></div><div class="archcard"><span class="an">6</span><div><h4>Security by design</h4><p>Identità e ruoli con Keycloak e OIDC, accesso alle API tramite APISIX, segreti Kubernetes e autenticazione SASL/SCRAM per Kafka.</p></div></div><div class="archcard"><span class="an">7</span><div><h4>Resilienza e osservabilità</h4><p>Health check Kubernetes, metriche e log strutturati rendono verificabili servizi e pipeline; l'adozione viene uniformata progressivamente sull'intera piattaforma.</p></div></div><div class="archcard"><span class="an">8</span><div><h4>IA sulla piattaforma</h4><p>In ambiente SRM Lab, Ollama esegue modelli conversazionali ed embedding su nodi GPU dedicati, con storage persistente EFS.</p></div></div></div><div class="stackbox"><div class="sbh">Stack attuale</div><div class="stackgrid"><div class="stk"><span class="skt">Backend</span><span class="skd">Quarkus</span></div><div class="stk"><span class="skt">API</span><span class="skd">REST · OpenAPI 3</span></div><div class="stk"><span class="skt">Eventi</span><span class="skd">Kafka · Kafka Streams</span></div><div class="stk"><span class="skt">Dati</span><span class="skd">PostgreSQL · PostGIS · pgvector</span></div><div class="stk"><span class="skt">Piattaforma</span><span class="skd">Kubernetes · EKS · Helm</span></div><div class="stk"><span class="skt">Accesso</span><span class="skd">Keycloak · APISIX</span></div><div class="stk"><span class="skt">Delivery</span><span class="skd">GitOps · ECR · Liquibase</span></div><div class="stk"><span class="skt">IA</span><span class="skd">Ollama · Qwen · Embedding</span></div></div></div><a class="mapcard always" href="infrastruttura-srm.html"><span class="mc-ic">&#9636;</span><span class="mc-txt"><span class="mc-t">SRM Lab a confronto con una soluzione simile</span><span class="mc-d">Nodi, RAM e CPU prenotate e usate in SRM Lab e in trenord-dev.</span></span><span class="mc-go">&#8250;</span></a></div></section>
-  <section id="prodotto" class="sec"><div class="inner">
+  <section id="asset" class="sec"><div class="inner">
   <div class="wrap">
-    <p class="sec-label">Il prodotto</p>
+    <p class="sec-label">L'asset</p>
     <h2>Uno sguardo dentro SRM</h2>
     <p class="sec-intro">Esplora le funzionalità operative, la comunicazione terra-bordo, gli strumenti di intelligenza artificiale e la gestione delle competenze per area. Apri una scheda per vedere immagini, video e dettagli.</p>
     <nav class="product-filters" id="productFilters" aria-label="Filtra le funzionalita per area"></nav>
@@ -676,7 +676,7 @@
       </div>
     </div>
     <p class="sec-intro v-next">Solution manager e Product owner decidono il valore, il PM governa il flusso, i SA fissano i guardrail, gli SD possiedono i componenti, Quality owner e Release owner verificano evidenze e rilascio. Nessuna modifica è approvata soltanto dal suo autore.</p>
-    <p class="sec-intro v-now">SRM nasce nell'area Smart Service for Transport Operator come iniziativa per studiare le nuove tecnologie legate all'intelligenza artificiale e per rendere più snella l'introduzione di modifiche nei progetti attivi. Il gruppo di lavoro qui presentato lo ha ideato, progettato e realizzato interamente e ne presidia l'intero ciclo di vita: dall'analisi dei processi di esercizio, condotta in stretta collaborazione con i clienti, alla definizione dell'architettura, dallo sviluppo al rilascio in produzione, fino all'evoluzione funzionale della piattaforma. Direzione tecnica, gestione di progetto e sviluppo operano in modo integrato, con responsabilità chiare e un riferimento comune: la qualità del prodotto in esercizio e la soddisfazione dei clienti.</p>
+    <p class="sec-intro v-now">SRM nasce nell'area Smart Service for Transport Operator come iniziativa per studiare le nuove tecnologie legate all'intelligenza artificiale e per rendere più snella l'introduzione di modifiche nei progetti attivi. Il gruppo di lavoro qui presentato lo ha ideato, progettato e realizzato interamente e ne presidia l'intero ciclo di vita: dall'analisi dei processi di esercizio, condotta in stretta collaborazione con i clienti, alla definizione dell'architettura, dallo sviluppo al rilascio in produzione, fino all'evoluzione funzionale della piattaforma. Direzione tecnica, gestione di progetto e sviluppo operano in modo integrato, con responsabilità chiare e un riferimento comune: la qualità dell'asset in esercizio e la soddisfazione dei clienti.</p>
     <div class="team-effort"><strong>Un investimento mirato e sostenibile</strong><span>La prima fase del progetto, fino alla realizzazione dell'MVP commerciale, sarà sviluppata con un presidio di 2 FTE, con iniziative commerciali o negli effort già dedicati alle conduzioni funzionali, valorizzando competenze esistenti e contenendo l'investimento incrementale.</span></div>
     <!-- Nomi: sostituire il testo di .person-n con nome e cognome (le iniziali in .avatar restano) -->
     <div class="team-leadership">
@@ -688,7 +688,7 @@
     </div>
     <div class="team-grid">
       <div class="team-card tc-rt">
-        <h3 class="v-now"><span class="role-badge sm rb-rt">SA</span>Solution architect & Product Vision</h3>
+        <h3 class="v-now"><span class="role-badge sm rb-rt">SA</span>Solution architect & Asset Vision</h3>
         <p class="v-now">Definiscono architettura e funzionalità del core e garantiscono la coerenza di ogni implementazione.</p>
         <h3 class="v-next"><span class="role-badge sm rb-rt">SA</span>Solution architect</h3>
         <p class="v-next">Fissano principi e confini architetturali, valutano le modifiche ad alto rischio e curano gli ADR: guardrail, non autori centrali.</p>
@@ -719,10 +719,10 @@
           <div class="person"><span class="avatar" data-i18n-ignore>DN</span><span class="person-n" data-i18n-ignore>Davide Napolitano</span></div>
         </div>
       </div>
-      <div class="pair-bridge v-now"><span class="pair-bracket" aria-hidden="true"></span><p><span class="bridge-badges"><span class="role-badge sm rb-rt">SA</span><span class="role-badge sm rb-pm">PM</span></span><span><b>Cooperano alla crescita del prodotto:</b> condividono roadmap e priorità, perché ogni evoluzione resti coerente con il core.</span></p></div>
+      <div class="pair-bridge v-now"><span class="pair-bracket" aria-hidden="true"></span><p><span class="bridge-badges"><span class="role-badge sm rb-rt">SA</span><span class="role-badge sm rb-pm">PM</span></span><span><b>Cooperano alla crescita dell'asset:</b> condividono roadmap e priorità, perché ogni evoluzione resti coerente con il core.</span></p></div>
     </div>
     <div class="team-roles v-next" role="list" aria-label="Ruoli nuovi del processo">
-      <div class="team-role tr-po" role="listitem"><span class="role-badge rb-po">PO</span><div class="tr-head"><h3>Product owner</h3><span class="to-name">Da nominare</span></div><p>Possiede il backlog e i criteri di accettazione, accetta il risultato sul prodotto.</p></div>
+      <div class="team-role tr-po" role="listitem"><span class="role-badge rb-po">PO</span><div class="tr-head"><h3>Product owner</h3><span class="to-name">Da nominare</span></div><p>Possiede il backlog e i criteri di accettazione, accetta il risultato sull'asset.</p></div>
       <div class="team-role tr-qo" role="listitem"><span class="role-badge rb-qo">QO</span><div class="tr-head"><h3>Quality owner</h3><span class="to-name">Da nominare · per responsabilità di rilascio</span></div><p>Verifica test ed evidenze e dà l'accettazione tecnica; mai l'autore della modifica.</p></div>
       <div class="team-role tr-ro" role="listitem"><span class="role-badge rb-ro">RO</span><div class="tr-head"><h3>Release owner</h3><span class="to-name">Da nominare · a rotazione</span></div><p>Cura checklist, smoke test, osservazione e piano di rollback di ogni rilascio.</p></div>
     </div>
@@ -739,9 +739,9 @@
       <div class="method-view" role="group" aria-label="Versione del metodo"><button type="button" data-view="now" aria-pressed="true">Oggi</button><button type="button" data-view="next" aria-pressed="false">Obiettivo</button></div>
       <span class="next-tag v-next">Proposta in discussione</span>
     </div>
-    <h2 class="v-now">Ogni richiesta passa dalla vision del prodotto e da un ciclo supportato dall'IA</h2>
+    <h2 class="v-now">Ogni richiesta passa dalla vision dell'asset e da un ciclo supportato dall'IA</h2>
     <h2 class="v-next">Chi decide, chi realizza e chi verifica sono ruoli distinti, con l'IA a supporto</h2>
-    <p class="sec-intro v-now">Le richieste nascono dal mercato, dai progetti attivi e dalla conoscenza dei processi di esercizio. Chi ha la vision del prodotto le valuta una per una e le porta nel ciclo di sviluppo, dove l'intelligenza artificiale supporta ogni fase.</p>
+    <p class="sec-intro v-now">Le richieste nascono dal mercato, dai progetti attivi e dalla conoscenza dei processi di esercizio. Chi ha la vision dell'asset le valuta una per una e le porta nel ciclo di sviluppo, dove l'intelligenza artificiale supporta ogni fase.</p>
     <p class="sec-intro v-next">Le richieste entrano in un backlog unico ordinato dal Product owner. Gli SD possiedono codice e componenti, il SA presidia l'architettura, Quality owner e Release owner verificano evidenze e rilascio; l'IA accelera ogni fase ma non approva.</p>
     <div class="method-bar">
       <div class="client-driven"><span class="cd-tag">Client driven</span><span>Oltre il core, l'evoluzione di SRM è guidata dalle esigenze dei clienti.</span></div>
@@ -763,7 +763,7 @@
         <li class="src src-pm" data-node="s1"><span class="src-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5"/><path d="M3.5 12.5h17"/></svg></span><span class="src-t">Progetti</span><span class="src-role"><span class="role-badge rb-pm">PM</span>Project manager</span><span class="src-d">Evoluzioni richieste dai clienti nei progetti attivi.</span></li>
         <li class="src src-an" data-node="s2"><span class="src-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="7.5" height="5.5" rx="1.4"/><rect x="13.5" y="15" width="7.5" height="5.5" rx="1.4"/><path d="M6.75 9v4.25a2.5 2.5 0 0 0 2.5 2.5h3.25"/><path d="M11 14l1.75 1.75L11 17.5"/></svg></span><span class="src-t">Conoscenza dei processi</span><span class="src-role"><span class="role-badge rb-an">AN</span>Analyst</span><span class="src-d">Miglioramenti che nascono dall'esperienza sui processi di esercizio.</span></li>
       </ul>
-      <div class="gate" data-node="g"><span class="gate-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12Q12 2.5 21.5 12Q12 21.5 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="gate-t v-now">Product vision<span class="role-badge rb-rt" title="Solution architect">SA</span></span><span class="gate-d v-now">Valuta ogni richiesta: coerenza con il core e priorità.</span><span class="gate-t v-next">Vision e backlog<span class="role-badge rb-sm" title="Solution manager">SM</span><span class="role-badge rb-po" title="Product owner">PO</span></span><span class="gate-d v-next">Direzione dal Solution manager, priorità dal Product owner.</span><span class="gate-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg></span></div>
+      <div class="gate" data-node="g"><span class="gate-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12Q12 2.5 21.5 12Q12 21.5 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><span class="gate-t v-now">Asset vision<span class="role-badge rb-rt" title="Solution architect">SA</span></span><span class="gate-d v-now">Valuta ogni richiesta: coerenza con il core e priorità.</span><span class="gate-t v-next">Vision e backlog<span class="role-badge rb-sm" title="Solution manager">SM</span><span class="role-badge rb-po" title="Product owner">PO</span></span><span class="gate-d v-next">Direzione dal Solution manager, priorità dal Product owner.</span><span class="gate-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7.5"/></svg></span></div>
       <div class="cycle">
         <svg class="cycle-arrows" viewBox="0 0 100 100" aria-hidden="true">
           <defs><marker id="cyc-a1" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 10 5 0 10z" fill="#e3a63a"/></marker><marker id="cyc-a2" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 10 5 0 10z" fill="#e8894a"/></marker><marker id="cyc-a3" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 10 5 0 10z" fill="#6db4da"/></marker><marker id="cyc-a4" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="2.1" markerHeight="2.1" orient="auto"><path d="M0 0 10 5 0 10z" fill="#4a86c6"/></marker></defs>
@@ -772,7 +772,7 @@
         <ol class="cycle-steps">
           <li class="cstep cs-1" data-node="p1"><span class="cs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 2.8h6v2.8H9z"/><path d="M8.2 10.5l1.3 1.3 2.3-2.4"/><path d="M8.2 15.5l1.3 1.3 2.3-2.4"/><path d="M13.8 10.8h2.4"/><path d="M13.8 15.8h2.4"/></svg></span><h4 class="v-now">Valutazione e specifiche</h4><div class="method-roles v-now"><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-pm" title="Project manager">PM</span></div><p class="cs-ai v-now"><span class="ai-tag">IA</span>Legge codice e documenti, stima l'impatto e propone le specifiche: SA e PM decidono.</p><h4 class="v-next">Requisiti e design</h4><div class="method-roles v-next"><span class="role-badge rb-po" title="Product owner">PO</span><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-next"><span class="ai-tag">IA</span>Propone specifiche, impatto e classe di rischio: il PO approva i criteri di accettazione, il SA l'architettura.</p></li>
           <li class="cstep cs-2" data-node="p2"><span class="cs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 7.5 4 12l4.5 4.5"/><path d="M15.5 7.5 20 12l-4.5 4.5"/><path d="M13.5 5.5l-3 13"/></svg></span><h4 class="v-now">Implementazione</h4><div class="method-roles v-now"><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-now"><span class="ai-tag">IA</span>Scrive il codice dalle specifiche approvate: SA e SD rivedono ogni modifica.</p><h4 class="v-next">Implementazione</h4><div class="method-roles v-next"><span class="role-badge rb-dev" title="Software designer">SD</span><span class="role-badge rb-rt rb-opt" title="Solution architect, solo per le modifiche ad alto rischio">SA</span></div><p class="cs-ai v-next"><span class="ai-tag">IA</span>Affianca gli SD su codice, test e documenti; review tra pari, il SA sulle modifiche ad alto rischio.</p></li>
-          <li class="cstep cs-3" data-node="p3"><span class="cs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.3-2.9 8-7 9.3-4.1-1.3-7-5-7-9.3V6z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.4"/></svg></span><h4 class="v-now">Test</h4><div class="method-roles v-now"><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-pm" title="Project manager">PM</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-now"><span class="ai-tag">IA</span>Genera ed esegue i test, rivede il codice e segnala le regressioni: SA, PM e SD validano.</p><h4 class="v-next">Verifica e accettazione</h4><div class="method-roles v-next"><span class="role-badge rb-qo" title="Quality owner">QO</span><span class="role-badge rb-po" title="Product owner">PO</span></div><p class="cs-ai v-next"><span class="ai-tag">IA</span>Esegue test e controlli in pipeline (SAST, scansioni): il QO accetta sul piano tecnico, il PO sul prodotto.</p></li>
+          <li class="cstep cs-3" data-node="p3"><span class="cs-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5.2c0 4.3-2.9 8-7 9.3-4.1-1.3-7-5-7-9.3V6z"/><path d="M8.8 12.1l2.2 2.2 4.3-4.4"/></svg></span><h4 class="v-now">Test</h4><div class="method-roles v-now"><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-pm" title="Project manager">PM</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-now"><span class="ai-tag">IA</span>Genera ed esegue i test, rivede il codice e segnala le regressioni: SA, PM e SD validano.</p><h4 class="v-next">Verifica e accettazione</h4><div class="method-roles v-next"><span class="role-badge rb-qo" title="Quality owner">QO</span><span class="role-badge rb-po" title="Product owner">PO</span></div><p class="cs-ai v-next"><span class="ai-tag">IA</span>Esegue test e controlli in pipeline (SAST, scansioni): il QO accetta sul piano tecnico, il PO sull'asset.</p></li>
           <li class="cstep cs-4" data-node="p4"><span class="cs-ic v-now"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3.5H7.5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V8z"/><path d="M14 3.5V8h4.5"/><path d="M8.8 12.5h6.4"/><path d="M8.8 16h6.4"/></svg></span><span class="cs-ic v-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4"/><path d="M7.5 8.5 12 4l4.5 4.5"/><path d="M4.5 14.5v3a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2v-3"/></svg></span><h4 class="v-now">Documentazione</h4><div class="method-roles v-now"><span class="role-badge rb-rt" title="Solution architect">SA</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-now"><span class="ai-tag">IA</span>Aggiorna i documenti dalle modifiche e li verifica sul codice: SA e SD approvano.</p><h4 class="v-next">Rilascio e osservazione</h4><div class="method-roles v-next"><span class="role-badge rb-ro" title="Release owner">RO</span><span class="role-badge rb-pm" title="Project manager">PM</span><span class="role-badge rb-dev" title="Software designer">SD</span></div><p class="cs-ai v-next"><span class="ai-tag">IA</span>Prepara note e checklist, controlla log e metriche: il RO decide go/no-go ed eventuale rollback.</p></li>
         </ol>
         <div class="cycle-core"><span class="core-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6-4.6-1.7 4.6-1.7z"/><path d="M18.2 14.6l.7 1.9 1.9.7-1.9.7-.7 1.9-.7-1.9-1.9-.7 1.9-.7z"/></svg></span><strong>Intelligenza artificiale</strong><span class="v-now">a supporto di ogni fase. Decisioni e approvazione finale restano alle persone.</span><span class="v-next">a supporto di ogni fase, mai come approvatore: ogni modifica ha un autore umano, una review e test eseguiti.</span></div>
@@ -839,7 +839,7 @@ if(whyGrid){
 
 // scroll-spy (position based: last section whose top passed the reference line).
 // La voce corrente sta nel menu condiviso (js/srm-nav.js), che chiude da solo il drawer alla scelta.
-const SPY_IDS=['intro','perchi','perche','architettura','prodotto','team','metodo','roadmap-sec'];
+const SPY_IDS=['intro','perchi','perche','architettura','asset','team','metodo','roadmap-sec'];
 const secEls=SPY_IDS.map(id=>document.getElementById(id)).filter(Boolean);
 function updateSpy(){
   const refY=window.innerHeight*0.18;
@@ -856,7 +856,7 @@ window.addEventListener('resize',updateSpy);
 updateSpy();
 
 
-// "Il prodotto" showcase (rail + stage + lightbox) lives in js/prodotto-showcase.js,
+// "L'asset" showcase (rail + stage + lightbox) lives in js/prodotto-showcase.js,
 // driven by the content list in content/prodotto.js
 
 // resize embedded metro map iframe to its content height
@@ -888,7 +888,7 @@ window.addEventListener('message',function(e){
   show(new URLSearchParams(window.location.search).get('vista')==='obiettivo'?'next':'now',false);
 })();
 
-// "Metodo di lavoro": una richiesta alla volta parte da una delle tre fonti, passa dalla vision del prodotto
+// "Metodo di lavoro": una richiesta alla volta parte da una delle tre fonti, passa dalla vision dell'asset
 // (che si accende e la accoglie) ed entra nel ciclo; ogni fase si accende al suo passaggio e l'arco attorno
 // all'IA la segue. Sopra i 900px il pallino percorre le frecce, sotto si accendono solo i blocchi.
 // Riparte da capo ogni volta che la sezione torna visibile; con "riduci movimento" il disegno resta fermo.

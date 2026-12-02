@@ -1,4 +1,4 @@
-// Contenuti della sezione "Il prodotto" (index.html).
+// Contenuti della sezione "L'asset" (index.html).
 // Guida completa: content/GUIDA-IL-PRODOTTO.md
 //
 // Per aggiungere una nuova voce:
@@ -11,7 +11,7 @@
 //  - "group": { title, desc, category, type:"group", items:[ { label, src }, ... ] }  -> più immagini nella stessa voce
 //
 // Nessun'altra modifica al sito è necessaria: la voce compare in automatico
-// nel catalogo della sezione "Il prodotto".
+// nel catalogo della sezione "L'asset".
 
 window.PRODOTTO_CONTENT = [
   {

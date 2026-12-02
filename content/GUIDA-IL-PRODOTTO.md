@@ -1,7 +1,7 @@
-# Guida alla generazione dei contenuti di "Il prodotto"
+# Guida alla generazione dei contenuti di "L'asset"
 
 Questa guida definisce i capisaldi per creare, aggiornare e verificare i contenuti
-della sezione **Il prodotto** della pagina principale.
+della sezione **L'asset** della pagina principale.
 
 ## 1. Sorgenti e responsabilità
 
@@ -84,7 +84,7 @@ generica.
 - Preferire la forma `funzione + scopo`, ad esempio:
   `Briefing AI sullo stato della rete`.
 - Evitare nomi di file, sigle non spiegate e formule promozionali.
-- Usare una terminologia coerente con il prodotto: `Control Room`,
+- Usare una terminologia coerente con l'asset: `Control Room`,
   `assistente AI`, `corsa`, `linea`, `severity`.
 
 ### Descrizione
