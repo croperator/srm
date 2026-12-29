@@ -17,12 +17,19 @@ window.PRODOTTO_CONTENT = [
   {
     title: "Mappa di rete real-time",
     category: "realtime",
-    desc: "Posizionamento live dei mezzi su mappa con KPI di esercizio in tempo reale: puntualità, corse soppresse, corse in circolazione, coincidenze a rischio, mezzi rilevati, passeggeri a bordo, corse critiche e occupazione. L'operatore sceglie quali indicatori mostrare; la rete arriva da sorgenti GTFS / NeTEx / geoJSON.",
+    desc: "Posizionamento live dei mezzi su mappa con KPI di esercizio in tempo reale: linee e fermate della rete, puntualità, corse in ritardo, soppresse e in circolazione, coincidenze a rischio, mezzi rilevati, passeggeri a bordo, corse affollate e occupazione. Dalle impostazioni della mappa l'operatore sceglie strati e indicatori da mostrare; la rete arriva da sorgenti GTFS / NeTEx / geoJSON.",
     type: "group",
     items: [
       { label: "Rete e mezzi su mappa", src: "assets/img/mappa-rete.png" },
-      { label: "Scelta dei KPI", src: "assets/img/mappa-rete-kpi.png" }
+      { label: "Strati e indicatori", src: "assets/img/mappa-rete-kpi.png" }
     ]
+  },
+  {
+    title: "Lista corse",
+    category: "realtime",
+    desc: "Elenco di tutte le corse della giornata con linea, stazioni di partenza e arrivo, stato, ultimo passaggio e ritardi. L'operatore filtra, ordina e sceglie le colonne, attiva l'aggiornamento automatico ed esporta la lista; da ogni riga apre il dettaglio o il percorso della corsa.",
+    type: "image",
+    src: "assets/img/lista-corse.png"
   },
   {
     title: "Ricerca e focus sulla corsa",
@@ -46,6 +53,23 @@ window.PRODOTTO_CONTENT = [
     ]
   },
   {
+    title: "Stato della circolazione",
+    category: "realtime",
+    desc: "Quadro delle linee impattate con fermi, rallentamenti critici e ritardo massimo, dalla linea più colpita. Accanto alla tabella l'assistente AI riassume la situazione, linea per linea, e suggerisce gli interventi, che restano una decisione dell'operatore.",
+    type: "image",
+    src: "assets/img/stato-circolazione.png"
+  },
+  {
+    title: "Modello di rete — fermate e collegamenti",
+    category: "network",
+    desc: "Fermate e collegamenti della rete in elenco e su mappa, con filtri e strati. Selezionando una fermata, la mappa isola gli elementi collegati e la scheda mostra posizione, validità e percorsi che la utilizzano. La rete si importa da GeoJSON o GTFS e si esporta in GTFS.",
+    type: "group",
+    items: [
+      { label: "Rete in elenco e su mappa", src: "assets/img/modello-rete.png" },
+      { label: "Scheda della fermata", src: "assets/img/modello-rete-dettaglio.png" }
+    ]
+  },
+  {
     title: "Modello di rete — calcolo automatico dei link con OSRM",
     category: "network",
     desc: "Nella pagina Modello Rete l'operatore consulta fermate, service link e connection importati, in elenco e su mappa, con strati attivabili e distinzione tra autobus e treno. Aprendo un service link tracciato in linea d'aria, il comando Calcola percorso ricostruisce automaticamente il tracciato sui binari tra le due fermate con OSRM (Open Source Routing Machine) sulla rete ferroviaria di OpenStreetMap. La mappa mostra il nuovo tracciato accanto a quello salvato e la lunghezza calcolata può essere usata come distanza del link; prima del salvataggio la modifica si può annullare, e un percorso molto più lungo della linea d'aria non viene applicato.",
@@ -58,6 +82,37 @@ window.PRODOTTO_CONTENT = [
     desc: "Percorso guidato che supporta l'operatore nella scoperta della rete e delle funzionalità della Control Room, con informazioni contestuali, riepiloghi e navigazione flessibile tra i contenuti.",
     type: "image",
     src: "assets/img/tutorial-interattivo.png"
+  },
+  {
+    title: "Home a riquadri",
+    category: "platform",
+    desc: "L'operatore compone la propria Home scegliendo gli strumenti da affiancare, come lista corse, mappa, alert, note e agenda, e la disposizione della griglia. I filtri comuni valgono per tutti gli strumenti aperti.",
+    type: "image",
+    src: "assets/img/home-riquadri.png"
+  },
+  {
+    title: "Eventi e proposte di intervento",
+    category: "operations",
+    desc: "L'operatore dichiara un evento, ad esempio un fermo in linea, indicando linee, tratta e durata prevista. Il sistema propone gli interventi, come bus sostitutivi o limitazione della corsa, con la motivazione; l'operatore decide e dalla proposta accettata può creare il provvedimento.",
+    type: "image",
+    src: "assets/img/eventi-proposte.png"
+  },
+  {
+    title: "Provvedimenti sulla corsa",
+    category: "operations",
+    desc: "L'operatore sopprime una corsa, la sopprime in parte o ne modifica il percorso. Mentre sceglie le fermate, l'anteprima mostra le fermate soppresse e le corse risultanti, verificate dal sistema prima della pubblicazione.",
+    type: "image",
+    src: "assets/img/provvedimento-soppressione.png"
+  },
+  {
+    title: "Gestione workflow — episodi e task",
+    category: "operations",
+    desc: "Ogni episodio raccoglie in un unico punto ciò che accade e le attività per gestirlo. La scheda mostra task assegnati e avanzamento, conferme di lettura, collegamenti e storico; tipi di episodio, checklist e macchine a stati si configurano senza sviluppo.",
+    type: "group",
+    items: [
+      { label: "Elenco degli episodi", src: "assets/img/workflow-episodi.png" },
+      { label: "Scheda dell'episodio", src: "assets/img/workflow-episodio-dettaglio.png" }
+    ]
   },
   {
     title: "Note e avvisi",
@@ -160,7 +215,7 @@ window.PRODOTTO_CONTENT = [
   {
     title: "SKILL Maintenance — integrazioni aziendali",
     category: "skills",
-    desc: "Adapter e API protette integrano SKILL Maintenance con sistemi HR, IVU Crew, turnazione, firma digitale e piattaforme LMS. Sono previsti scambio bidirezionale delle anagrafiche, trasferimento continuo di qualifiche e autorizzazioni validate, import Excel per licenze, visite e continuità operativa. La pagina Allineamenti raccoglie le funzioni manuali per accompagnare l'avvio delle integrazioni: sincronizzazione delle anagrafiche, ricalcolo delle scadenze dai servizi svolti, caricamento di file CSV ed Excel e vestizione dei turni.",
+    desc: "Adapter e API protette integrano SKILL Maintenance con sistemi HR, IVU Crew, turnazione, firma digitale e piattaforme LMS. Sono previsti scambio bidirezionale delle anagrafiche, trasferimento continuo di qualifiche e autorizzazioni validate, import Excel per licenze, visite e continuità operativa. La pagina Operazioni manuali raccoglie le funzioni per accompagnare l'avvio delle integrazioni: sincronizzazione delle anagrafiche, caricamento di file CSV ed Excel per scadenze, patenti e visite mediche e vestizione dei turni.",
     type: "image",
     src: "assets/img/skill-integrazioni-aziendali.png"
   },
@@ -192,9 +247,19 @@ window.PRODOTTO_CONTENT = [
   {
     title: "Anagrafica materiale rotabile",
     category: "platform",
-    desc: "Registro dei bus con targa, telaio, vettore, REN e data di messa in servizio, classe di emissione, tipo e classe del mezzo, posti ammessi, omologazione e dotazioni come pedana PRM, contapersone e conformità 2001/85/CE.",
+    desc: "Registro unico delle unità di materiale, su ferro e su gomma, con codice, tipo, operatore, telaio, anno di immatricolazione e capienza. La scheda dell'unità riporta immatricolazione, omologazione, trazione ed energia, dotazioni e periodo di validità; le unità si possono importare da file.",
+    type: "group",
+    items: [
+      { label: "Elenco delle unità", src: "assets/img/anagrafica-materiale.png" },
+      { label: "Scheda dell'unità", src: "assets/img/anagrafica-materiale-dettaglio.png" }
+    ]
+  },
+  {
+    title: "Archivio documenti",
+    category: "platform",
+    desc: "Archivio dei documenti operativi con titolo, categoria, tipo di file, versioni e ultimo caricamento. L'operatore cerca con i filtri, carica nuovi file e ritrova anche i documenti prodotti dai workflow.",
     type: "image",
-    src: "assets/img/anagrafica-materiale.png"
+    src: "assets/img/documenti.png"
   },
   {
     title: "Rubrica operativa",
