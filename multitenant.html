@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRM - Multi-tenant applicativo</title>
+<link rel="stylesheet" href="css/interno.css">
+<style>
+  .hero .eyebrow i{background:var(--teal)}
+  .diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .diagram svg{display:block;width:100%;min-width:860px;height:auto}
+  figure{margin:0;display:grid;gap:12px}figcaption{color:var(--soft);font-size:13.5px;max-width:86ch}
+  .legend-mt{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:12.5px;color:var(--soft)}.legend-mt span{display:inline-flex;align-items:center;gap:8px}
+  .legend-mt i{width:14px;height:14px;border-radius:3px;border:1.5px solid var(--ink);background:var(--surface)}
+  .legend-mt i.a{background:var(--blue-soft);border-color:var(--blue)}.legend-mt i.b{background:var(--teal-soft);border-color:var(--teal)}
+  .box-a{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.4}.box-b{fill:var(--teal-soft);stroke:var(--teal);stroke-width:1.4}
+  .shared{fill:var(--surface);stroke:var(--ink);stroke-width:1.4}.band{fill:var(--grey-soft)}
+  .ea,.eb{fill:none;stroke-width:1.8}.ea{stroke:var(--blue)}.eb{stroke:var(--teal)}.ha{fill:var(--blue)}.hb{fill:var(--teal)}
+  .t{font:600 13px var(--font);fill:var(--ink)}.s{font:11.5px var(--font);fill:var(--soft)}.m{font:11.5px var(--mono);fill:var(--ink)}
+  .col{font:700 11px var(--font);fill:var(--mute);letter-spacing:.08em}
+  .rules b{display:block}
+  .spec th[scope=row]{width:24%}
+</style>
+</head>
+<body data-nav="multitenant" data-nav-title="Multi-tenant applicativo" data-nav-note="Come funziona">
+<script src="js/srm-nav.js"></script>
+<main><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Architettura</p><h1>Una sola installazione, più aziende.</h1><p class="lead">In SRM ogni azienda è un tenant: ha il suo indirizzo, i suoi utenti, la sua rete e le sue corse. I servizi che lavorano per tutte sono gli stessi, e a ogni richiesta ricavano dal token di accesso per quale azienda stanno lavorando.</p><div class="tag-row"><span class="tag primary">Multitenant applicativo</span><span class="tag">Tenant dal token</span><span class="tag">Uno schema per tenant</span><span class="tag">Topic Kafka separati</span><span class="tag">Due tenant su SRM Lab</span></div></header>
+
+<section id="idea"><p class="section-label">L'idea</p><h2>Si condivide il software, non i dati.</h2><p class="intro">Aggiungere un'azienda non vuol dire installare un'altra SRM: si aggiungono i suoi accessi e i suoi spazi dati a un'installazione che c'è già.</p>
+<div class="cards two">
+  <div class="card"><h3>Condiviso tra i tenant</h3><ul><li>I servizi e l'interfaccia: stesse versioni, stessi pod</li><li>Il cluster Kubernetes, l'istanza PostgreSQL e il broker Kafka</li><li>I testi del dizionario multilingua</li><li>Rilasci, controlli e monitoraggio: si fanno una volta per tutti</li></ul></div>
+  <div class="card ok"><h3>Separato per ogni tenant</h3><ul><li>Utenti, ruoli e credenziali dei servizi</li><li>Indirizzo dell'interfaccia e indirizzo delle API</li><li>Rete, corse, provvedimenti, personale e documenti</li><li>I flussi in tempo reale di corse e veicoli</li></ul></div>
+</div>
+</section>
+
+<section id="architettura"><p class="section-label">Architettura</p><h2>Due percorsi che non si incrociano.</h2><p class="intro">Le richieste di due aziende attraversano gli stessi servizi, ma entrano da indirizzi diversi, con token diversi, e arrivano a dati diversi.</p>
+<figure>
+  <div class="diagram">
+    <svg viewBox="0 0 1100 420" role="img" aria-label="Le aziende A e B entrano ognuna dal proprio indirizzo e con il proprio realm, usano gli stessi servizi SRM e arrivano ognuna al proprio schema di database e ai propri topic Kafka.">
+      <defs>
+        <marker id="ma" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="ha" d="M0,0 L10,5 L0,10 z"/></marker>
+        <marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path class="hb" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <text class="col" x="100" y="24" text-anchor="middle">AZIENDE</text>
+      <text class="col" x="350" y="24" text-anchor="middle">ACCESSO</text>
+      <text class="col" x="645" y="24" text-anchor="middle">SERVIZI CONDIVISI</text>
+      <text class="col" x="970" y="24" text-anchor="middle">DATI</text>
+
+      <rect class="box-a" x="20" y="90" width="160" height="80" rx="8"/>
+      <text class="t" x="100" y="125" text-anchor="middle">Azienda A</text>
+      <text class="s" x="100" y="146" text-anchor="middle">il suo indirizzo</text>
+      <rect class="box-b" x="20" y="280" width="160" height="80" rx="8"/>
+      <text class="t" x="100" y="315" text-anchor="middle">Azienda B</text>
+      <text class="s" x="100" y="336" text-anchor="middle">il suo indirizzo</text>
+
+      <rect class="box-a" x="250" y="80" width="200" height="100" rx="8"/>
+      <text class="t" x="350" y="110" text-anchor="middle">Realm e gateway di A</text>
+      <text class="s" x="350" y="134" text-anchor="middle">utenti e ruoli di A</text>
+      <text class="s" x="350" y="154" text-anchor="middle">solo token di A</text>
+      <rect class="box-b" x="250" y="270" width="200" height="100" rx="8"/>
+      <text class="t" x="350" y="300" text-anchor="middle">Realm e gateway di B</text>
+      <text class="s" x="350" y="324" text-anchor="middle">utenti e ruoli di B</text>
+      <text class="s" x="350" y="344" text-anchor="middle">solo token di B</text>
+
+      <rect class="shared" x="530" y="50" width="230" height="350" rx="10"/>
+      <text class="t" x="645" y="78" text-anchor="middle">Servizi SRM</text>
+      <rect class="band" x="546" y="182" width="198" height="86" rx="6"/>
+      <text class="s" x="645" y="205" text-anchor="middle">verificano il token</text>
+      <text class="s" x="645" y="229" text-anchor="middle">ricavano il tenant</text>
+      <text class="s" x="645" y="253" text-anchor="middle">scelgono schema e topic</text>
+      <text class="s" x="645" y="386" text-anchor="middle">una sola istanza per tutti</text>
+
+      <rect class="box-a" x="860" y="60" width="220" height="60" rx="8"/>
+      <text class="t" x="970" y="85" text-anchor="middle">Schema di A</text>
+      <text class="m" x="970" y="105" text-anchor="middle" data-i18n-ignore>network_a, …</text>
+      <rect class="box-a" x="860" y="136" width="220" height="60" rx="8"/>
+      <text class="t" x="970" y="161" text-anchor="middle">Topic di A</text>
+      <text class="m" x="970" y="181" text-anchor="middle" data-i18n-ignore>a.servicerun.*</text>
+      <rect class="box-b" x="860" y="250" width="220" height="60" rx="8"/>
+      <text class="t" x="970" y="275" text-anchor="middle">Schema di B</text>
+      <text class="m" x="970" y="295" text-anchor="middle" data-i18n-ignore>network_b, …</text>
+      <rect class="box-b" x="860" y="326" width="220" height="60" rx="8"/>
+      <text class="t" x="970" y="351" text-anchor="middle">Topic di B</text>
+      <text class="m" x="970" y="371" text-anchor="middle" data-i18n-ignore>b.servicerun.*</text>
+
+      <path class="ea" d="M180,130 H248" marker-end="url(#ma)"/><path class="ea" d="M450,130 H528" marker-end="url(#ma)"/>
+      <path class="ea" d="M530,130 H810 V90 H858" marker-end="url(#ma)"/><path class="ea" d="M810,130 V166 H858" marker-end="url(#ma)"/>
+      <path class="eb" d="M180,320 H248" marker-end="url(#mb)"/><path class="eb" d="M450,320 H528" marker-end="url(#mb)"/>
+      <path class="eb" d="M530,320 H810 V280 H858" marker-end="url(#mb)"/><path class="eb" d="M810,320 V356 H858" marker-end="url(#mb)"/>
+    </svg>
+  </div>
+  <div class="legend-mt"><span><i class="a"></i>dell'azienda A</span><span><i class="b"></i>dell'azienda B</span><span><i></i>condiviso</span></div>
+  <figcaption>Gli id A e B sono d'esempio. Ogni servizio ha il suo database, con uno schema per tenant.</figcaption>
+</figure>
+</section>
+
+<section id="percorso"><p class="section-label">Il percorso di una richiesta</p><h2>Dal login al dato, in cinque passi.</h2><p class="intro">L'operatore non sceglie mai l'azienda da un elenco: la decide l'indirizzo da cui entra, e il token la conferma a ogni chiamata.</p>
+<ol class="rules">
+  <li><b>Indirizzo</b><span>L'operatore apre l'indirizzo della sua azienda. L'interfaccia è la stessa per tutti e dall'indirizzo ricava dove fare il login e quali API chiamare.</span></li>
+  <li><b>Login</b><span>Keycloak autentica l'utente nel realm dell'azienda, che ha utenti e ruoli propri, ed emette un token firmato che porta il nome di quel realm.</span></li>
+  <li><b>Gateway</b><span>Il gateway di un'azienda accetta solo i token del suo realm. Un token di un'altra azienda riceve 401 e non arriva ai servizi.</span></li>
+  <li><b>Servizio</b><span>Il servizio verifica il token e ricava il tenant da chi lo ha emesso, mai da un header o da un parametro che il client potrebbe cambiare.</span></li>
+  <li><b>Dati</b><span>La connessione al database viene puntata sullo schema di quel tenant prima di eseguire le query, e bloccata quando torna nel pool.</span></li>
+</ol>
+</section>
+
+<section id="isolamento"><p class="section-label">Isolamento</p><h2>Se manca il tenant, non si legge niente.</h2><p class="intro">L'isolamento non dipende da un filtro da ricordare in ogni query. Il caso di errore è chiuso: senza un tenant riconosciuto le tabelle non sono visibili e la query fallisce.</p>
+<div class="table-wrap"><table class="spec">
+<thead><tr><th scope="col">Dove</th><th scope="col">Che cosa potrebbe succedere</th><th scope="col">Che cosa lo impedisce</th></tr></thead>
+<tbody>
+<tr><th scope="row">Accesso</th><td>Un utente di un'azienda chiama le API di un'altra</td><td>Il gateway rifiuta i token di un altro realm; il servizio verifica la firma e accetta solo i tenant configurati.</td></tr>
+<tr><th scope="row">Database</th><td>Una connessione riusata resta sull'azienda precedente</td><td>Lo schema si imposta a ogni uso della connessione e si toglie alla restituzione.</td></tr>
+<tr><th scope="row">Lavori automatici</th><td>Un job o un consumer lavora senza un utente, quindi senza token</td><td>Il codice dichiara il tenant per cui lavora; un tenant non configurato viene rifiutato.</td></tr>
+<tr><th scope="row">Cache</th><td>Una risposta in memoria viene servita a un'altra azienda</td><td>Il tenant fa parte della chiave della cache.</td></tr>
+<tr><th scope="row">Tempo reale</th><td>Gli eventi di due aziende si mescolano nello stesso flusso</td><td>Ogni tenant ha i suoi topic, e la macchina a stati della corsa tiene per ognuno un'elaborazione e una memoria separate.</td></tr>
+<tr><th scope="row">Chiamate tra servizi</th><td>Un servizio ne chiama un altro con le credenziali sbagliate</td><td>I servizi hanno credenziali diverse in ogni realm e chiedono il token a quello del tenant per cui lavorano.</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="nuovo-tenant"><p class="section-label">Aggiungere un'azienda</p><h2>Una voce nel registro, il resto segue le convenzioni.</h2><p class="intro">I tenant stanno in un solo elenco, versionato con la configurazione dell'ambiente. Dall'id si ricavano tutti gli altri nomi, senza modifiche al codice dei servizi.</p>
+<div class="table-wrap"><table class="spec">
+<thead><tr><th scope="col">Risorsa</th><th scope="col">Convenzione</th><th scope="col">Con id «demo»</th></tr></thead>
+<tbody>
+<tr><th scope="row">Realm di Keycloak</th><td><code>&lt;id&gt;</code></td><td><code>demo</code></td></tr>
+<tr><th scope="row">Indirizzo dell'interfaccia</th><td><code>srm-ui-&lt;id&gt;</code></td><td><code>srm-ui-demo</code></td></tr>
+<tr><th scope="row">Indirizzo delle API</th><td><code>apisix-&lt;id&gt;</code></td><td><code>apisix-demo</code></td></tr>
+<tr><th scope="row">Schema in ogni database</th><td><code>&lt;schema&gt;_&lt;id&gt;</code></td><td><code>network_demo</code></td></tr>
+<tr><th scope="row">Topic Kafka</th><td><code>&lt;id&gt;.servicerun.*</code></td><td><code>demo.servicerun.events</code></td></tr>
+</tbody></table></div>
+<ol class="rules" style="margin-top:18px">
+  <li><b>Registro</b><span>Si aggiungono id e nome dell'azienda. Da lì si genera la configurazione che leggono interfaccia e servizi.</span></li>
+  <li><b>Spazi dati</b><span>Uno script crea gli schemi e le migrazioni di ogni servizio li portano alla versione corrente. Si creano i topic del tenant.</span></li>
+  <li><b>Accessi</b><span>Uno script crea il realm con i client dei servizi, un altro il primo amministratore dell'azienda.</span></li>
+  <li><b>Gateway</b><span>Le route delle API restano le stesse per tutti: si aggiunge l'indirizzo del nuovo tenant, legato al suo realm.</span></li>
+  <li><b>Dati di partenza</b><span>Si importa la rete, si caricano le anagrafiche e si assegnano i profili agli utenti.</span></li>
+</ol>
+</section>
+
+<section id="stato"><p class="section-label">Stato e limiti</p><h2>Acceso su SRM Lab con due tenant.</h2><p class="intro">Dal 18 novembre 2026 accanto al tenant di sviluppo c'è il tenant demo, con utenti, rete e corse simulate propri. Quel giorno è stato verificato che il gateway di ognuno rifiuta i token dell'altro.</p>
+<div class="cards">
+  <div class="card ok"><h3>Dove vale</h3><p>Monitoraggio, modello di rete, provvedimenti, personale, notifiche, workflow, assistente e server MCP, più l'interfaccia che li usa.</p></div>
+  <div class="card warn"><h3>Che cosa resta fuori</h3><p>Le dashboard di Superset, il publisher delle API e la Skill Maintenance 1.9 servono solo il tenant principale.</p></div>
+  <div class="card accent"><h3>Installazione dedicata</h3><p>Chi vuole un ambiente solo suo usa lo stesso software con il multi-tenant spento: un'azienda, uno schema, nessun registro.</p></div>
+</div>
+<h3 style="margin:28px 0 12px">Che cosa comporta condividere</h3>
+<ul class="issues">
+  <li class="low"><b>Le versioni sono uguali per tutti</b><p>Un rilascio aggiorna tutte le aziende insieme. Chi ha bisogno di tempi propri sceglie l'installazione dedicata.</p></li>
+  <li class="low"><b>Le risorse sono in comune</b><p>Una rete molto grande pesa sugli stessi servizi usati dagli altri: memoria e spazio si dimensionano sul tenant più grande.</p></li>
+  <li class="low"><b>La separazione è applicativa</b><p>Database e broker sono gli stessi, divisi per schema e per topic. Se serve una separazione fisica, la risposta è l'installazione dedicata.</p></li>
+</ul>
+</section>
+
+<footer>MOOVA SRM - Architettura · Multi-tenant applicativo · dicembre 2026</footer></div></main>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>
