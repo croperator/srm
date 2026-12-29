@@ -102,8 +102,10 @@ window.ROADMAP_CONTENT = {
       desc: "Vista linearizzata multimodale." },
     { title: "Invio Ticket", short: "Segnalazioni dallo strumento", tags: ["ticketing"], status: "done",
       desc: "Apertura e invio di segnalazioni (ticket) direttamente dallo strumento operativo." },
-    { title: "Prog. Smart Workflow Mgr", short: "Checklist configurabili", tags: ["nuovo FE/BE", "configurabile"], status: "wip",
-      desc: "Progettazione Smart Workflow Manager: task riutilizzabili come checklist. Template admin, item con severità/criticità, allegati come evidenza." }
+    { title: "Prog. Smart Workflow Mgr", short: "Checklist configurabili", tags: ["nuovo FE/BE", "configurabile"], status: "done",
+      desc: "Progettazione Smart Workflow Manager: task riutilizzabili come checklist. Template admin, item con severità/criticità, allegati come evidenza." },
+    { title: "Real. Smart Workflow Mgr", short: "Episodi, task e automazioni", tags: ["nuovo FE/BE", "configurabile", "multitenant"], status: "done",
+      desc: "Realizzazione dello Smart Workflow Manager: episodi e task con stati configurabili, checklist con evidenze, conferme di lettura, scadenze ed escalation, regole ricorrenti e su eventi delle corse, connettori verso altri sistemi. Installato e collaudato su SRM Lab." }
     ],
 
     "f52": [
@@ -185,7 +187,9 @@ window.ROADMAP_CONTENT = {
     { title: "AI · Crea scorta", short: "Azione write + HITL", tags: ["AI", "agentic", "human-in-loop"], status: "",
       desc: "Azione operativa in linguaggio naturale con write access. Human-in-the-loop obbligatorio." },
     { title: "AI · Checklist auto", short: "Azioni automatiche", tags: ["AI", "agentic", "action"], status: "",
-      desc: "Automatismi AI con azioni automatiche sui task del workflow manager." }
+      desc: "Automatismi AI con azioni automatiche sui task del workflow manager." },
+    { title: "MCP server SRM", short: "SRM per agenti AI esterni", tags: ["AI", "MCP", "integrazione", "multitenant"], status: "wip",
+      desc: "Server MCP (Model Context Protocol) che espone le funzioni di SRM come tool per assistenti e agenti AI esterni: consultazione in sola lettura di corse, rete, ritardi e provvedimenti, con autenticazione dell'utente e permessi per tenant. Prima versione installata su SRM Lab; azioni di scrittura previste in seguito, solo con conferma (human-in-the-loop)." }
     ],
 
     "tbd": [

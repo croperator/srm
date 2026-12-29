@@ -9,13 +9,13 @@
 <body data-nav="int-responsabilita" data-nav-title="Responsabilità dei servizi" data-nav-note="Pagina interna">
 <script src="js/srm-nav.js"></script>
 <main data-i18n-ignore><div class="inner">
-<header class="hero"><p class="eyebrow"><i></i>Interno · Responsabilità</p><h1>Chi risponde di ogni servizio su srmlab.</h1><p class="lead">Il responsabile risponde dello sviluppo e fa da quality gate: decide quando una versione passa a <code>release</code> e a <code>main</code>. Versioni lette dal cluster, non dal gitops, che può essere indietro.</p><div class="tag-row"><span class="tag internal">Uso interno</span><span class="tag primary">RealTimeMobility-Svil-Cluster</span><span class="tag">Letto dal cluster il 18/11/2026 alle 14:00</span></div></header>
+<header class="hero"><p class="eyebrow"><i></i>Interno · Responsabilità</p><h1>Chi risponde di ogni servizio su srmlab.</h1><p class="lead">Il responsabile risponde dello sviluppo e fa da quality gate: decide quando una versione passa a <code>release</code> e a <code>main</code>. Le versioni vengono dal branch <code>main</code> dei repo e dal gitops.</p><div class="tag-row"><span class="tag internal">Uso interno</span><span class="tag primary">RealTimeMobility-Svil-Cluster</span><span class="tag">Versioni al 29/12/2026, da verificare sul cluster</span></div></header>
 
-<section id="persone"><p class="section-label">Le persone</p><h2>Servizi per responsabile.</h2><p class="intro">Ogni servizio applicativo SRM ha un responsabile. Tre servizi hanno una responsabilità doppia: contano per entrambi. Un clic su una persona filtra la tabella.</p>
+<section id="persone"><p class="section-label">Le persone</p><h2>Servizi per responsabile.</h2><p class="intro">Ogni servizio applicativo SRM ha un responsabile, tranne i due indicati in fondo. Tre servizi hanno una responsabilità doppia: contano per entrambi. Un clic su una persona filtra la tabella.</p>
 <div class="cards four" id="people-cards"></div>
 </section>
 
-<section id="servizi"><p class="section-label">Servizi installati</p><h2><span id="svc-count">22</span> servizi applicativi.</h2><p class="intro">Versione su srmlab e responsabile. Versioni del 29/11 ricavate da codice, gitops e pipeline di <code>main</code> (cluster non raggiungibile): da verificare sul cluster. Il gitops va riallineato a ogni deploy (vedi <a href="interno-processo.html#regole">Processo</a>).</p>
+<section id="servizi"><p class="section-label">Servizi installati</p><h2><span id="svc-count">27</span> servizi applicativi.</h2><p class="intro">Versione su srmlab e responsabile. Versioni del 29/12 ricavate da <code>main</code> e dal gitops, senza accesso al cluster; quelle di Skill Maintenance sono del 29/11. Il gitops va riallineato a ogni deploy (vedi <a href="interno-processo.html#regole">Processo</a>).</p>
 <div class="filters" role="group" aria-label="Filtra per responsabile" id="filters"></div>
 <div class="table-wrap"><table class="spec" id="svc-table">
   <thead><tr><th scope="col">Servizio</th><th scope="col">Dominio</th><th scope="col">Versione su srmlab</th><th scope="col">Responsabile</th></tr></thead>
@@ -23,7 +23,7 @@
 </table></div>
 </section>
 
-<section id="infrastruttura"><p class="section-label">Senza responsabile</p><h2>Infrastruttura e componenti di terze parti.</h2><p class="intro">Tutti i servizi applicativi hanno un responsabile; i componenti qui sotto no. Da Keycloak, APISIX e Kafka dipendono tutti i servizi.</p>
+<section id="infrastruttura"><p class="section-label">Senza responsabile</p><h2>Infrastruttura e componenti di terze parti.</h2><p class="intro">I componenti qui sotto non hanno un responsabile. Da Keycloak, APISIX e Kafka dipendono tutti i servizi.</p>
 <div class="table-wrap"><table class="spec">
   <thead><tr><th scope="col">Namespace</th><th scope="col">Pod</th><th scope="col">A cosa serve</th></tr></thead>
   <tbody>
@@ -45,43 +45,45 @@
 
 <section id="da-chiarire"><p class="section-label">Da chiarire</p><h2>Cinque punti aperti.</h2>
 <div class="cards four">
-  <div class="card warn"><h3>Senza responsabile</h3><p>srm-smartservices-api-jobmanager, installato il 27/11 dalla pipeline di <code>main</code>, non ha un responsabile indicato.</p></div>
+  <div class="card warn"><h3>Senza responsabile</h3><p>srm-smartservices-api-workflow (dal 17/12) e srm-smartservices-api-jobmanager (dal 27/11), installati dalla pipeline di <code>main</code>, non hanno un responsabile indicato.</p></div>
   <div class="card warn"><h3>Doppia responsabilità</h3><p>Su servicerunmonitoring, stream-servicerunstate e reservevehicle (Fabrizio / Andrea): chi firma il quality gate?</p></div>
   <div class="card warn"><h3>Infrastruttura</h3><p>Serve un responsabile, almeno per Keycloak, APISIX e Kafka, da cui dipendono tutti i servizi.</p></div>
-  <div class="card warn"><h3>Gitops da riallineare</h3><p>I values di srmlab sono indietro su metà dei servizi (es. controlaction 0.2.1, anag 1.1.0, servicerunmonitoring 1.20.1, api-network 0.7.0, staffcoverage 0.6.0): chi installa da <code>main</code> con il values del repo non riporta il tag nel gitops.</p></div>
-  <div class="card warn"><h3>Fuori dal flusso</h3><p>La UI dalla 1.34.0 usa l'immagine della pipeline di <code>main</code>, ma l'<code>helm upgrade</code> è ancora a mano. L'archivio vehiclelocation è costruito sulla postazione: il repo va creato con ServiceNow.</p></div>
+  <div class="card warn"><h3>Gitops da riallineare</h3><p>I values di srmlab sono ancora indietro su diversi servizi (es. filestore 0.3.0, anag 1.1.0, servicerunmonitoring 2.1.2, staffcoverage 0.6.0, notification 0.2.0, profilemanager 0.5.0): chi installa da <code>main</code> con il values del repo non riporta il tag nel gitops.</p></div>
+  <div class="card warn"><h3>Fuori dal flusso</h3><p>La UI dalla 1.34.0 usa l'immagine della pipeline di <code>main</code>, ma l'<code>helm upgrade</code> è ancora a mano. L'archivio vehiclelocation e il server MCP sono installati dalla postazione: i repo ci sono (dal 29/12 e dal 9/12), le pipeline GPE vanno configurate.</p></div>
 </div>
 <div class="next" style="margin-top:28px"><a href="interno-processo.html"><small>Interno</small>Processo di lavoro</a><a href="interno-stato.html"><small>Interno</small>Stato dell'arte</a></div>
 </section>
 
-<footer>MOOVA SRM - Responsabilità dei servizi · fonte: srm-progettazioni/STATO-SRMLAB.md, versioni del 29/11/2026 da codice e gitops, da verificare sul cluster (ultima lettura dal cluster il 18/11 alle 14:00)</footer></div></main>
+<footer>MOOVA SRM - Responsabilità dei servizi · fonte: srm-progettazioni/STATO-SRMLAB.md, versioni del 29/12/2026 da main e gitops, da verificare sul cluster (ultima lettura dal cluster il 18/11 alle 14:00)</footer></div></main>
 <script>
 // Dati di STATO-SRMLAB.md §2: aggiornare qui quando cambia una versione o un responsabile
 const SERVICES = [
-  ['srm-filestore-api-document', '0.4.0', ['Andrea']],
+  ['srm-filestore-api-document', '0.5.0', ['Andrea']],
   ['srm-interface-gtfs', '0.2.0 (0 repliche)', ['Antonino']],
-  ['srm-networkmanagement-api-network', '0.10.0', ['Antonino']],
+  ['srm-networkmanagement-api-network', '0.11.0', ['Antonino']],
   ['srm-servicerunmanagement-api-alternativeservice', '1.3.0', ['Andrea']],
   ['srm-servicerunmanagement-api-anag', '2.0.0', ['Andrea']],
   ['srm-servicerunmanagement-api-controlaction', '0.3.0', ['Fabrizio']],
   ['srm-servicerunmanagement-api-reservevehicle', '2.1.0', ['Andrea', 'Fabrizio']],
-  ['srm-servicerunmanagement-api-servicerunlive', '0.2.0', ['Fabrizio']],
-  ['srm-servicerunmanagement-api-servicerunmonitoring', '2.1.1', ['Fabrizio', 'Andrea']],
+  ['srm-servicerunmanagement-api-servicerunlive', '0.2.1', ['Fabrizio']],
+  ['srm-servicerunmanagement-api-servicerunmonitoring', '2.3.0', ['Fabrizio', 'Andrea']],
   ['srm-servicerunmanagement-api-staffcoverage', '0.7.0', ['Fabrizio']],
-  ['srm-servicerunmanagement-api-vehiclelocation', '0.1.0 (a mano)', ['Antonino']],
-  ['srm-servicerunmanagement-simulator (+ -demo)', '0.8.0', ['Antonino']],
-  ['srm-servicerunmanagement-stream-servicerunstate', '0.9.0', ['Fabrizio', 'Andrea']],
-  ['srm-servicerunmanagement-ui-servicerunmonitoring', '1.39.0', ['Stefano']],
+  ['srm-servicerunmanagement-api-vehiclelocation', '0.2.0 (a mano)', ['Antonino']],
+  ['srm-servicerunmanagement-simulator (+ -demo)', '0.9.0', ['Antonino']],
+  ['srm-servicerunmanagement-stream-servicerunstate', '0.10.0', ['Fabrizio', 'Andrea']],
+  ['srm-servicerunmanagement-ui-servicerunmonitoring', '1.53.2', ['Stefano']],
   ['srm-skillmaintenance-api-medicalcheck', '0.2.0', ['Francesco']],
   ['srm-skillmaintenance-api-personnel', '0.2.0', ['Francesco']],
   ['srm-skillmaintenance-api-qualification', '0.2.0', ['Francesco']],
   ['srm-skillmaintenance-api-training', '0.2.0', ['Francesco']],
   ['srm-smartservices-api-dictionary', '0.2.0', ['Francesco']],
-  ['srm-smartservices-api-jobmanager', '0.1.1', []],
+  ['srm-smartservices-api-jobmanager', '0.8.0', []],
   ['srm-smartservices-api-notification', '0.4.0', ['Stefano']],
   ['srm-smartservices-api-profilemanager', '0.6.0', ['Stefano']],
   ['srm-smartservices-api-publisher', '0.1.2', ['Stefano']],
-  ['srm-smartservices-pyp-assistant', '0.14.1', ['Antonino']],
+  ['srm-smartservices-api-workflow', '0.26.0', []],
+  ['srm-smartservices-mcp-server', '0.1.1 (a mano)', ['Antonino']],
+  ['srm-smartservices-pyp-assistant', '0.15.0', ['Antonino']],
   ['tpm-skillmaintenance-api-data', '1.9.0-srmlab', ['Cristiano']]
 ];
 const COLORS = { Andrea: '#2563eb', Antonino: '#0f8a78', Fabrizio: '#7c3aed', Francesco: '#b96a12', Stefano: '#db2777', Cristiano: '#475569' };

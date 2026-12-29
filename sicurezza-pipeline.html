@@ -19,7 +19,7 @@
 <body data-nav="sicurezza" data-nav-title="Sicurezza e pipeline" data-nav-note="Architettura">
 <script src="js/srm-nav.js"></script>
 <main data-i18n-ignore><div class="inner">
-<header class="hero"><p class="eyebrow"><i></i>Architettura · Sicurezza e pipeline</p><h1>Verso l'adozione completa della RA.</h1><p class="lead">Stiamo portando tutti i servizi SRM all'adozione completa della T&amp;L Reference Architecture 2026 per la sicurezza del software: SAST, SCA, scansione delle immagini, quality gate bloccante sul deploy e DAST. Si parte dalla pipeline aziendale GPE su Azure DevOps, che oggi divide i controlli per branch.</p><div class="tag-row"><span class="tag primary">Adozione completa della RA</span><span class="tag">Pipeline GPE · Azure DevOps</span><span class="tag">Novembre 2026</span></div></header>
+<header class="hero"><p class="eyebrow"><i></i>Architettura · Sicurezza e pipeline</p><h1>Verso l'adozione completa della RA.</h1><p class="lead">Stiamo portando tutti i servizi SRM all'adozione completa della T&amp;L Reference Architecture 2026 per la sicurezza del software: SAST, SCA, scansione delle immagini, quality gate bloccante sul deploy e DAST. Si parte dalla pipeline aziendale GPE su Azure DevOps, che oggi divide i controlli per branch.</p><div class="tag-row"><span class="tag primary">Adozione completa della RA</span><span class="tag">Pipeline GPE · Azure DevOps</span><span class="tag">Novembre-dicembre 2026</span></div></header>
 
 <section id="sintesi"><p class="section-label">In sintesi</p><h2>I controlli ci sono: ora vanno davanti al deploy.</h2><p class="intro">SonarQube ferma <code>develop</code> e Black Duck ferma <code>release</code>. L'installazione vera però parte da <code>main</code>, dove non gira nessuno dei due: legare il deploy ai gate è il primo passo del percorso. JFrog Xray non fa più parte della pipeline.</p>
 <div class="cards four">
@@ -40,7 +40,8 @@
 <tr><th scope="row">Coverity</th><td class="c"><span class="n">—</span></td><td class="c"><span class="badge b-mid">report</span></td><td class="c"><span class="n">—</span></td></tr>
 <tr><th scope="row">Black Duck e SBOM</th><td class="c"><span class="n">—</span></td><td class="c"><span class="badge b-ok">blocca</span></td><td class="c"><span class="n">—</span></td></tr>
 <tr><th scope="row">Immagine su JFrog ed ECR</th><td class="c"><span class="y">●</span></td><td class="c"><span class="y">●</span></td><td class="c"><span class="y">●</span></td></tr>
-<tr><th scope="row">Trivy e Checkov</th><td class="c"><span class="badge b-mid">report</span></td><td class="c"><span class="badge b-mid">report</span></td><td class="c"><span class="badge b-mid">report</span></td></tr>
+<tr><th scope="row">Trivy</th><td class="c"><span class="badge b-mid">report</span></td><td class="c"><span class="badge b-mid">report</span></td><td class="c"><span class="badge b-mid">report</span></td></tr>
+<tr><th scope="row">Checkov</th><td class="c"><span class="n">—</span></td><td class="c"><span class="n">—</span></td><td class="c"><span class="n">—</span></td></tr>
 <tr><th scope="row">Helm su srmlab</th><td class="c"><span class="badge b-none">--dry-run</span></td><td class="c"><span class="badge b-none">--dry-run</span></td><td class="c"><span class="badge b-raci">installa</span></td></tr>
 </tbody></table></div>
 </section>
@@ -53,16 +54,16 @@
 <tr><th scope="row">SCA</th><td>MUST</td><td><span class="badge b-ok">attivo su release</span></td><td>Policy <code>Owasp-top-10</code> bloccante; metodo per rientrare provato su servicerunlive 0.2.1.</td></tr>
 <tr><th scope="row">Immagine container</th><td>MUST</td><td><span class="badge b-mid">parziale</span></td><td>Immagine intera analizzata anche per i servizi Java, oggi solo le loro librerie.</td></tr>
 <tr><th scope="row">Quality gate 0 Critical/High</th><td>MUST</td><td><span class="badge b-mid">da legare al deploy</span></td><td>Installazione su srmlab solo dopo una <code>release</code> verde; registro delle eccezioni.</td></tr>
-<tr><th scope="row">Segreti e IaC</th><td>—</td><td><span class="badge b-mid">solo report</span></td><td>Trivy e Checkov da rendere bloccanti.</td></tr>
+<tr><th scope="row">Segreti e IaC</th><td>—</td><td><span class="badge b-mid">solo report</span></td><td>Trivy da rendere bloccante. Checkov è in dismissione nella pipeline aziendale: dal 7/12 è saltato in 22 repo, il controllo sull'IaC va sostituito.</td></tr>
 <tr><th scope="row">DAST</th><td>SHOULD</td><td><span class="badge b-low">da attivare</span></td><td>Piano sul tenant <code>demo</code>, qui sotto.</td></tr>
 </tbody></table></div>
 </section>
 
-<section id="repo"><p class="section-label">Repo per repo</p><h2>Ultima run di ogni pipeline.</h2><p class="intro">Ultima run per branch di ogni definizione <code>[GPE][SN][CENTR]</code>, fino al 30/11/2026. SonarQube: esito del quality gate su <code>develop</code> (<span class="y">●</span> superato, <span class="r">●</span> run ferma, passa il mouse per la condizione). Coverity: difetti nell'ultimo snapshot dello stream di <code>release</code>. Black Duck: componenti in violazione della policy BLOCKER; con almeno uno la release si ferma.</p>
+<section id="repo"><p class="section-label">Repo per repo</p><h2>Ultima run di ogni pipeline.</h2><p class="intro">Ultima run per branch di ogni definizione <code>[GPE][SN][CENTR]</code>, fino al 30/11/2026; la riga della UI è del 10/12. SonarQube: esito del quality gate su <code>develop</code> (<span class="y">●</span> superato, <span class="r">●</span> run ferma, passa il mouse per la condizione). Coverity: difetti nell'ultimo snapshot dello stream di <code>release</code>. Black Duck: componenti in violazione della policy BLOCKER; con almeno uno la release si ferma.</p>
 <div class="table-wrap"><table class="spec">
 <thead><tr><th scope="col">Repo</th><th scope="col">Tipo</th><th scope="col" class="c">SonarQube</th><th scope="col" class="c">Coverity</th><th scope="col" class="c">Black Duck</th><th scope="col">Ultima release</th><th scope="col">Deploy</th></tr></thead>
 <tbody id="repo-rows"></tbody></table></div>
-<p class="fine">Hanno la definizione GPE ma nessuna run: companion-app, gitops-envs, progettazioni, adapter-superset e pyp-ops-supervisor. Senza pipeline: l'archivio vehiclelocation, che non ha ancora il repo. Le release del 18/11 hanno girato col template di allora, che non produceva l'SBOM quando la policy falliva.</p>
+<p class="fine">Hanno la definizione GPE ma nessuna run: companion-app, gitops-envs, progettazioni, adapter-superset e pyp-ops-supervisor. Pipeline da configurare: l'archivio vehiclelocation e il server MCP, con il repo da dicembre. Non in tabella: api-workflow, nato il 17/12 (SonarQube superato, release ferma su Black Duck per antlr 4.13.2). La UI ha tolto Leaflet, uno dei due componenti in violazione, con la 1.45.0. Le release del 18/11 hanno girato col template di allora, che non produceva l'SBOM quando la policy falliva.</p>
 </section>
 
 <section id="dast"><p class="section-label">DAST</p><h2>Il piano per accenderlo.</h2><p class="intro">La RA chiede un DAST prima del go-live e indica OWASP ZAP; lo strumento aziendale di DevSecOps, Polaris DAST, è equivalente e copre il requisito. Nel template GPE oggi ci sono solo le variabili: il passo che le usa, e su quale branch, va concordato con GPE.</p>
@@ -95,13 +96,13 @@
 <section id="percorso"><p class="section-label">Il percorso</p><h2>Verso l'adozione completa.</h2>
 <div class="cards two">
   <div class="card warn"><h3>Deploy dietro ai gate</h3><p>Installare su srmlab solo dopo una <code>release</code> verde, o avere gli stessi controlli anche su <code>main</code>.</p></div>
-  <div class="card warn"><h3>Gate su tutti i controlli</h3><p>Checker policy sugli stream Coverity, Trivy e Checkov che si fermano su HIGH e CRITICAL, immagine intera analizzata anche per i servizi Java.</p></div>
+  <div class="card warn"><h3>Gate su tutti i controlli</h3><p>Checker policy sugli stream Coverity, Trivy che si ferma su HIGH e CRITICAL, immagine intera analizzata anche per i servizi Java.</p></div>
   <div class="card warn"><h3>Registro delle eccezioni</h3><p>Ogni vulnerabilità accettata con la sua mitigazione scritta, come chiede la RA per il quality gate.</p></div>
   <div class="card warn"><h3>DAST</h3><p>Polaris DAST con il bersaglio confermato da DevSecOps, poi servicerunlive come prima API e la UI come web app.</p></div>
 </div>
 </section>
 
-<footer>MOOVA SRM - Sicurezza e pipeline · fonte: run delle pipeline GPE su Azure DevOps, novembre 2026. Dettagli, stato repo per repo e passi nel repo gitops.</footer></div></main>
+<footer>MOOVA SRM - Sicurezza e pipeline · fonte: run delle pipeline GPE su Azure DevOps, novembre-dicembre 2026. Dettagli, stato repo per repo e passi nel repo gitops.</footer></div></main>
 <script>
 (function () {
   // [repo, tipo, sonar, nota sonar, difetti coverity, componenti black duck, ultima release, deploy]
@@ -119,7 +120,7 @@
     ['srm-servicerunmanagement-api-staffcoverage', 'Java', 'y', '', 5, 1, '18/11', 'main → srmlab'],
     ['srm-servicerunmanagement-simulator', 'Java', 'r', 'affidabilità C sul codice nuovo, hotspot rivisti 0%', 5, 9, '25/11', 'main → srmlab'],
     ['srm-servicerunmanagement-stream-servicerunstate', 'Java', 'y', '', 3, 0, '30/11, verde (0.9.1)', 'main → srmlab'],
-    ['srm-servicerunmanagement-ui-servicerunmonitoring', 'React', 'r', 'hotspot di sicurezza rivisti 0% sul codice nuovo', null, null, '27/11, annullata', 'immagine da main, helm a mano'],
+    ['srm-servicerunmanagement-ui-servicerunmonitoring', 'React', 'y', '', null, 2, '10/12 (1.42.2), ferma', 'immagine da main, helm a mano'],
     ['srm-skillmaintenance-api-medicalcheck', 'Java', 'y', '', 3, 2, '18/11', 'main → srmlab'],
     ['srm-skillmaintenance-api-personnel', 'Java', 'y', '', 4, 2, '18/11', 'main → srmlab'],
     ['srm-skillmaintenance-api-qualification', 'Java', 'y', '', 3, 2, '18/11', 'main → srmlab'],

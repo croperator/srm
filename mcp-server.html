@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRM - MCP server</title>
+<style>
+  :root{--bg:#f8f9f7;--surface:#fff;--ink:#172033;--soft:#5d6a80;--mute:#8490a2;--line:#dfe5ed;--line-strong:#c8d1dd;--band:#f1f4f8;--blue:#2563eb;--blue-soft:#eaf1ff;--teal:#0f8a78;--teal-soft:#eff8f6;--gold:#b96a12;--gold-soft:#fff4e4;--sidebar:264px;--font:Segoe UI,system-ui,-apple-system,Arial,sans-serif;--mono:Consolas,"Cascadia Mono",ui-monospace,monospace}
+  *{box-sizing:border-box} html{scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.55} a{color:inherit}
+  main{margin-left:var(--sidebar);max-width:1450px;padding:0 48px}.inner{max-width:1180px}.hero{padding:64px 0 44px;border-bottom:1px solid var(--line)}.eyebrow{display:flex;gap:8px;align-items:center;color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;margin:0 0 13px}.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--teal)}.eyebrow a{text-decoration:none}.eyebrow a:hover{text-decoration:underline}h1{font-size:44px;line-height:1.1;letter-spacing:-.6px;margin:0;max-width:18ch}.lead{max-width:70ch;color:var(--soft);font-size:18px;margin:18px 0 0}.tag-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:23px}.tag{border:1px solid var(--line);background:var(--surface);border-radius:20px;padding:5px 11px;color:var(--soft);font-size:12.5px}.tag.primary{border-color:transparent;background:var(--blue-soft);color:var(--blue);font-weight:700}
+  section{padding:52px 0;border-bottom:1px solid var(--line)}section:last-of-type{border:0}.section-label{color:var(--mute);font-size:11.5px;letter-spacing:.13em;font-weight:700;text-transform:uppercase;margin:0 0 8px}h2{font-size:27px;letter-spacing:-.25px;line-height:1.2;margin:0 0 10px}.intro{max-width:72ch;color:var(--soft);font-size:15.5px;margin:0 0 28px}
+  code{font:12.5px var(--mono);color:var(--ink);background:var(--band);border:1px solid var(--line);border-radius:4px;padding:1px 5px;white-space:nowrap}
+  pre{margin:0;background:#13213a;color:#dbe5f3;border-radius:8px;padding:15px 17px;overflow-x:auto;font:12.5px/1.6 var(--mono);tab-size:2}
+  pre code{background:none;border:0;padding:0;color:inherit;white-space:pre;font:inherit}
+  pre .c{color:#8fa3bf}pre .k{color:#9cc2ff}pre .v{color:#9fe0c9}
+  /* Confronto */
+  .compare{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--surface)}.compare article{padding:23px 25px}.compare article+article{border-left:1px solid var(--line)}.compare .mode{color:var(--blue);font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.compare h3{font-size:19px;margin:8px 0}.compare p{font-size:14px;color:var(--soft);margin:0}.compare ul{padding:0;margin:16px 0 0;list-style:none}.compare li{font-size:13px;color:var(--soft);padding:5px 0 5px 19px;position:relative}.compare li:before{content:'+';position:absolute;left:0;color:var(--teal);font-weight:700}
+  /* Gruppi */
+  .groups{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .grp{background:var(--surface);border:1px solid var(--line);border-top:3px solid var(--blue);border-radius:8px;padding:18px 19px;display:flex;flex-direction:column;gap:9px;min-width:0}
+  .grp.pub{border-top-color:var(--teal)}
+  .grp .path{font:700 13.5px var(--mono);color:var(--blue)}.grp.pub .path{color:var(--teal)}
+  .grp h3{font-size:16px;margin:0}.grp p{font-size:13.2px;color:var(--soft);margin:0}
+  .grp .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;padding-top:6px}
+  .pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:12px;padding:3px 9px;background:var(--blue-soft);color:var(--blue)}.pill.teal{background:var(--teal-soft);color:var(--teal)}.pill.gray{background:var(--band);color:var(--soft)}
+  /* Catalogo */
+  .cat+.cat{margin-top:34px}
+  .cat-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 12px}
+  .cat-head h3{margin:0;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+  .cat-head span{font-size:13px;color:var(--soft)}
+  .table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{text-align:left;vertical-align:top;padding:12px 15px;border-bottom:1px solid var(--line)}th{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);background:#fafbfc;white-space:nowrap}tr:last-child td{border-bottom:0}td{color:var(--soft)}td:first-child{color:var(--ink);font-weight:700;white-space:nowrap;width:1%}
+  td .args{display:flex;flex-wrap:wrap;gap:4px}
+  td.api{font:12px/1.5 var(--mono);color:var(--soft);min-width:210px}
+  .cat td:nth-child(2){min-width:280px}
+  .note{display:flex;gap:15px;align-items:flex-start;border-left:3px solid var(--blue);padding:4px 0 4px 17px;margin-top:24px}.note strong{font-size:14px}.note p{margin:2px 0 0;font-size:13.5px;color:var(--soft)}
+  /* Disegno */
+  figure{margin:0;display:grid;gap:12px}
+  .diagram{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px}
+  .diagram svg{display:block;width:100%;min-width:820px;height:auto}
+  figcaption{color:var(--soft);font-size:13.5px;max-width:86ch}
+  .legend{display:flex;flex-wrap:wrap;gap:8px 24px;font-size:12.5px;color:var(--soft);align-items:center}.legend>span{display:inline-flex;align-items:center;gap:8px}
+  .chip{font:700 11px var(--mono);color:var(--gold);background:var(--gold-soft);border:1px solid var(--gold);border-radius:4px;padding:1px 6px}
+  .sw{width:14px;height:14px;border-radius:3px;background:var(--blue-soft);border:1.5px solid var(--blue)}
+  .box{fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2}.band{fill:var(--band)}.pod{fill:none;stroke:var(--ink);stroke-width:1.4}.hl{fill:var(--blue-soft);stroke:var(--blue);stroke-width:1.6}
+  .edge{fill:none;stroke:var(--ink);stroke-width:1.4}.head{fill:var(--ink)}
+  .t{font:600 13px var(--font);fill:var(--ink)}.tb{font:700 12px var(--font);fill:var(--ink);letter-spacing:.02em}.s{font:11.5px var(--font);fill:var(--soft)}.sm{font:11.5px var(--mono);fill:var(--soft)}.lbl{font:600 11.5px var(--font);fill:var(--ink)}.t-hl{font:700 12px var(--font);fill:var(--blue)}
+  .badge rect{fill:var(--gold-soft);stroke:var(--gold);stroke-width:1}.badge text{font:700 10.5px var(--mono);fill:var(--gold)}
+  /* Percorso */
+  .steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,1fr);gap:12px;counter-reset:step}
+  .steps li{counter-increment:step;position:relative;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:15px 17px 15px 58px;font-size:13.5px;color:var(--soft)}
+  .steps li:before{content:counter(step);position:absolute;left:16px;top:14px;width:28px;height:28px;border-radius:50%;background:var(--blue-soft);color:var(--blue);font-weight:700;font-size:13px;display:grid;place-items:center}
+  .steps b{display:block;color:var(--ink);font-size:14px;margin-bottom:3px}
+  /* Garanzie */
+  .assure{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+  .assure div{border-top:2px solid var(--teal);padding-top:12px}.assure b{display:block;font-size:14.5px;margin-bottom:5px}.assure span{display:block;font-size:13px;color:var(--soft)}
+  /* Esempi */
+  .feat-group+.feat-group{margin-top:34px}
+  .group-title{margin:0 0 14px;font-size:13px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--blue)}
+  .feat-grid{display:grid;gap:14px;grid-template-columns:repeat(2,1fr)}
+  .feat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 19px;display:flex;flex-direction:column;gap:10px;min-width:0}
+  .feat h3{font-size:15px;margin:0}.feat p{font-size:13.5px;color:var(--soft);margin:0}
+  .ex-label{font-size:10.5px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--mute)}
+  .asks{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+  .asks li{font-size:13px;line-height:1.35;color:var(--ink);background:#f4f6fa;border:1px solid var(--line);border-radius:14px;padding:5px 12px}
+  .asks li:before{content:"\201C";color:var(--blue);margin-right:1px}.asks li:after{content:"\201D";color:var(--blue);margin-left:1px}
+  .feat pre{font-size:12px;padding:10px 13px}
+  .sample{font-size:13px;color:var(--ink);background:var(--teal-soft);border-left:3px solid var(--teal);border-radius:0 6px 6px 0;padding:8px 12px;margin:0}
+  .sample.warn{background:var(--gold-soft);border-left-color:var(--gold)}
+  .disclaimer{font-size:12.5px;color:var(--mute);margin:16px 0 0}
+  .connect{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .connect .wide{grid-column:1/-1}
+  .rpc{display:grid;grid-template-columns:.8fr 1.2fr;gap:14px;align-items:start}
+  /* Stato */
+  .status{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .stat{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:18px 19px}
+  .stat .n{font-size:28px;font-weight:700;letter-spacing:-.4px;color:var(--ink)}.stat .l{font-size:13px;color:var(--soft)}
+  .todo{margin:20px 0 0;padding:0;list-style:none;display:grid;gap:8px}
+  .todo li{font-size:13.5px;color:var(--soft);padding-left:22px;position:relative}.todo li:before{content:"";position:absolute;left:2px;top:6px;width:10px;height:10px;border:1.5px solid var(--mute);border-radius:2px}
+  .todo li.done:before{background:var(--teal);border-color:var(--teal)}
+  .todo b{color:var(--ink)}
+  footer{padding:28px 0 60px;color:var(--mute);font-size:12px}
+  @media(max-width:1100px){.groups{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:900px){main{margin-left:0;padding:0 24px}.hero{padding-top:46px}h1{font-size:36px}.rpc{grid-template-columns:1fr}}
+  @media(max-width:720px){main{padding:0 16px}.hero{padding:38px 0 34px}h1{font-size:32px}.lead{font-size:16px}section{padding:38px 0}.groups,.feat-grid,.steps,.connect,.status{grid-template-columns:1fr}.compare{grid-template-columns:1fr}.compare article+article{border-left:0;border-top:1px solid var(--line)}td:first-child{white-space:normal}}
+</style>
+</head>
+<body data-nav="mcp" data-nav-title="MCP server" data-nav-note="Tool, architettura ed esempi">
+<script src="js/srm-nav.js"></script>
+<main><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i><a href="smart-services.html">Smart services</a></p><h1>SRM per agenti e assistenti AI.</h1><p class="lead">Il server MCP di SRM espone le informazioni di esercizio come tool del Model Context Protocol, lo standard con cui assistenti e agenti AI scoprono e chiamano strumenti esterni. Il client chiede corse, ritardi e cause, avvisi, provvedimenti e rete senza conoscere le API di SRM, i loro identificativi e le loro regole.</p><div class="tag-row"><span class="tag primary">Model Context Protocol</span><span class="tag">20 tool in 4 gruppi</span><span class="tag">Sola lettura</span><span class="tag">Con i permessi dell'utente</span><span class="tag">Multi-tenant</span><span class="tag">Installato su SRM Lab</span></div></header>
+
+<section id="perche"><p class="section-label">Perché un server MCP</p><h2>Le informazioni di SRM fuori dall'interfaccia.</h2><p class="intro">Le altre aree dell'azienda vogliono le informazioni di esercizio nei loro strumenti: assistenti AI, agenti scritti da loro, automazioni. Il server MCP è il punto unico e standard da cui leggerle, con gli stessi permessi e lo stesso isolamento tra tenant delle API di SRM.</p>
+<div class="compare">
+  <article><span class="mode">Assistente SRM</span><h3>Dentro l'interfaccia</h3><p>L'assistente della sala operativa: conversazione, briefing della circolazione, interventi suggeriti e provvedimenti con conferma.</p><ul><li>Per gli operatori di SRM, nel pannello dell'interfaccia</li><li>Modelli linguistici eseguiti in casa</li><li>Può creare provvedimenti, dopo l'anteprima e la conferma</li></ul></article>
+  <article><span class="mode">MCP server</span><h3>Negli strumenti delle altre aree</h3><p>Le stesse informazioni come tool standard, per qualunque client MCP: il modello e l'interfaccia sono quelli del client.</p><ul><li>Copilot in VS Code, MCP Inspector, agenti e automazioni delle aree</li><li>Domande degli operatori e dell'utente finale</li><li>Sola lettura nella prima versione</li></ul></article>
+</div>
+</section>
+
+<section id="gruppi"><p class="section-label">Quattro gruppi di tool</p><h2>Un server, quattro indirizzi.</h2><p class="intro">Ogni gruppo è un server MCP a sé, con il suo indirizzo e il suo pubblico: un client si collega solo ai gruppi che gli servono e vede solo i loro tool. Tutti i tool sono dichiarati di sola lettura.</p>
+<div class="groups">
+  <article class="grp"><span class="path" data-i18n-ignore>/mcp/network</span><h3>Rete</h3><p>La rete pianificata: linee, percorsi, gruppi di linee, fermate e località, operatori.</p><div class="meta"><span class="pill">7 tool</span><span class="pill gray" data-i18n-ignore>srm-mcp-reader</span></div></article>
+  <article class="grp"><span class="path" data-i18n-ignore>/mcp/operations</span><h3>Esercizio</h3><p>Per la sala operativa e gli operatori: stato della circolazione, corse, ritardi e cause, avvisi, provvedimenti.</p><div class="meta"><span class="pill">8 tool</span><span class="pill gray" data-i18n-ignore>srm-mcp-reader</span></div></article>
+  <article class="grp pub"><span class="path" data-i18n-ignore>/mcp/travel</span><h3>Viaggio</h3><p>Per l'utente finale: stato di una corsa, arrivo a una fermata, ritardi su un tratto. Solo informazioni già date al pubblico.</p><div class="meta"><span class="pill teal">3 tool</span><span class="pill gray" data-i18n-ignore>srm-mcp-reader</span><span class="pill gray" data-i18n-ignore>srm-mcp-traveller</span></div></article>
+  <article class="grp"><span class="path" data-i18n-ignore>/mcp/resources</span><h3>Risorse</h3><p>Veicoli di riserva e bus sostitutivi del giorno, senza dati personali.</p><div class="meta"><span class="pill">2 tool</span><span class="pill gray" data-i18n-ignore>srm-mcp-reader</span></div></article>
+</div>
+</section>
+
+<section id="tool"><p class="section-label">Tutti i tool</p><h2>Venti tool scritti sulle domande.</h2><p class="intro">I tool non ricopiano le API: ognuno risponde a una domanda e mette insieme le chiamate che servono. Linee e località si indicano per codice o per nome, senza badare a maiuscole e accenti; il giorno come today, yesterday, tomorrow o AAAA-MM-GG, e se manca vale oggi. Gli orari tornano in ora locale, in ISO 8601. Nomi e codici si risolvono sui cataloghi della rete, che il server tiene in memoria per 15 minuti.</p>
+
+<div class="cat"><div class="cat-head"><h3>Rete</h3><span data-i18n-ignore>/mcp/network</span></div><div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>Cosa risponde</th><th>Parametri</th><th>API di SRM lette</th></tr></thead>
+  <tbody>
+    <tr><td><code>find_lines</code></td><td>Le linee per codice o nome, con modo di trasporto e operatore.</td><td><div class="args"><code>query</code><code>transport_mode</code></div></td><td class="api" data-i18n-ignore>network getLines, getAlternativeIds, getRoutes</td></tr>
+    <tr><td><code>get_line</code></td><td>Una linea con i suoi percorsi (direzioni) e i gruppi di linee di cui fa parte.</td><td><div class="args"><code>line</code></div></td><td class="api" data-i18n-ignore>network getLines, getRoutes, getGroupsOfLines</td></tr>
+    <tr><td><code>get_line_stops</code></td><td>Le fermate della linea in ordine, una lista per ogni variante di percorso.</td><td><div class="args"><code>line</code></div></td><td class="api" data-i18n-ignore>network getJourneyPatterns (includeGeometry=false)</td></tr>
+    <tr><td><code>get_line_groups</code></td><td>I gruppi di linee con tronco comune e diramazioni, per esempio 14, 14A e 14B.</td><td><div class="args"><code>line</code></div></td><td class="api" data-i18n-ignore>network getGroupsOfLines</td></tr>
+    <tr><td><code>find_stops</code></td><td>Fermate e località per nome: una località raccoglie le fermate di una stazione o di un'area.</td><td><div class="args"><code>query</code></div></td><td class="api" data-i18n-ignore>network getScheduledStopPoints, getStopPlaces, getAlternativeIds</td></tr>
+    <tr><td><code>get_stop</code></td><td>Una località con le sue fermate e le linee che vi fermano.</td><td><div class="args"><code>stop</code></div></td><td class="api" data-i18n-ignore>network getJourneyPatterns</td></tr>
+    <tr><td><code>get_operators</code></td><td>Le aziende che esercitano le linee: codice, nome e nome breve.</td><td><div class="args"></div></td><td class="api" data-i18n-ignore>network getOperators</td></tr>
+  </tbody>
+</table></div></div>
+
+<div class="cat"><div class="cat-head"><h3>Esercizio</h3><span data-i18n-ignore>/mcp/operations</span></div><div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>Cosa risponde</th><th>Parametri</th><th>API di SRM lette</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_network_status</code></td><td>Lo stato della circolazione del giorno: corse in circolazione, soppresse, puntuali e in ritardo, puntualità, corse con occupazione critica, avvisi attivi per gravità, provvedimenti per tipo e stato.</td><td><div class="args"><code>date</code><code>line</code><code>punctuality_threshold_minutes</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRunKpi, getOperationalAlerts; controlaction control-actions</td></tr>
+    <tr><td><code>search_service_runs</code></td><td>Conta ed elenca le corse del giorno per linea, località, ritardo minimo e stato.</td><td><div class="args"><code>date</code><code>line</code><code>stop</code><code>min_delay_minutes</code><code>state</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored</td></tr>
+    <tr><td><code>get_service_run</code></td><td>Una corsa per numero con tutte le fermate: orari programmati, previsti ed effettivi, ritardi, binari, fermate soppresse, provvedimento e avvisi attivi.</td><td><div class="args"><code>number</code><code>date</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored, getServiceRun/callsIncluded</td></tr>
+    <tr><td><code>get_delay_profile</code></td><td>Come è cambiato il ritardo di una corsa fermata per fermata, con le cause attribuite dalla sala operativa.</td><td><div class="args"><code>number</code><code>date</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRunDelayProfile</td></tr>
+    <tr><td><code>get_delay_cause_summary</code></td><td>Le cause di ritardo del giorno raggruppate, con corse e minuti, e quante corse in ritardo non hanno ancora una causa.</td><td><div class="args"><code>date</code><code>line</code><code>only_running</code><code>min_delay_minutes</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored, getServiceRunDelayJustification; anag delay-cause-macro</td></tr>
+    <tr><td><code>get_alerts</code></td><td>Gli avvisi operativi attivi con tipo, gravità, corsa e fermata; per una corsa anche le sue note.</td><td><div class="args"><code>date</code><code>line</code><code>stop</code><code>number</code><code>severity</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getOperationalAlerts, getServiceRunNotice</td></tr>
+    <tr><td><code>get_control_actions</code></td><td>I provvedimenti del giorno (soppressioni, limitazioni, corse nuove, deviazioni) con il loro stato.</td><td><div class="args"><code>date</code><code>line</code><code>number</code><code>status</code></div></td><td class="api" data-i18n-ignore>controlaction control-actions</td></tr>
+    <tr><td><code>get_delay_cause_catalog</code></td><td>Il catalogo delle cause e delle macro cause di ritardo valide oggi.</td><td><div class="args"></div></td><td class="api" data-i18n-ignore>anag delay-cause, delay-cause-macro</td></tr>
+  </tbody>
+</table></div></div>
+
+<div class="cat"><div class="cat-head"><h3>Viaggio</h3><span data-i18n-ignore>/mcp/travel</span></div><div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>Cosa risponde</th><th>Parametri</th><th>API di SRM lette</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_service_run_status</code></td><td>Lo stato pubblico di una corsa: ritardo, origine e destinazione con gli orari, ultima fermata servita, prossima fermata, fermate soppresse.</td><td><div class="args"><code>number</code><code>date</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored, getServiceRun/callsIncluded</td></tr>
+    <tr><td><code>get_arrival_at_stop</code></td><td>Quando una corsa arriva e riparte da una fermata: orari programmati, previsti ed effettivi, ritardo e binario.</td><td><div class="args"><code>number</code><code>stop</code><code>date</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored, getServiceRun/callsIncluded; network</td></tr>
+    <tr><td><code>get_section_delays</code></td><td>I ritardi delle corse che vanno da una località a un'altra: quante corse, quante in ritardo, ritardo medio e massimo all'arrivo, ritardo accumulato sul tratto e corse peggiori.</td><td><div class="args"><code>from_stop</code><code>to_stop</code><code>date</code><code>from_time</code><code>to_time</code><code>threshold_minutes</code></div></td><td class="api" data-i18n-ignore>servicerunmonitoring getServiceRun/monitored, getServiceRun/callsIncluded; network</td></tr>
+  </tbody>
+</table></div></div>
+
+<div class="cat"><div class="cat-head"><h3>Risorse</h3><span data-i18n-ignore>/mcp/resources</span></div><div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>Cosa risponde</th><th>Parametri</th><th>API di SRM lette</th></tr></thead>
+  <tbody>
+    <tr><td><code>get_reserve_vehicles</code></td><td>I veicoli di riserva validi nel giorno, con stato, punto di stazionamento e finestra di disponibilità; senza conducente né note.</td><td><div class="args"><code>status</code><code>date</code></div></td><td class="api" data-i18n-ignore>reservevehicle reserve-vehicle</td></tr>
+    <tr><td><code>get_replacement_bus_services</code></td><td>I bus sostitutivi del giorno: tratta sostituita, corsa originale e corse bus con gli orari; senza autori né note interne.</td><td><div class="args"><code>date</code><code>line</code><code>number</code></div></td><td class="api" data-i18n-ignore>alternativeservice alternative-service-group</td></tr>
+  </tbody>
+</table></div></div>
+
+<div class="note"><div><strong>Risposte strutturate e contenute</strong><p>Ogni tool dichiara lo schema della risposta e restituisce JSON strutturato, al più 50 elementi e 64 KB, con truncated quando taglia. Un nome che corrisponde a più località, o un codice di più linee, restituisce i candidati invece di sceglierne uno: il modello chiede all'utente quale intende.</p></div></div>
+</section>
+
+<section id="endpoint"><p class="section-label">Endpoint HTTP</p><h2>Cosa espone il server.</h2><p class="intro">Il server parla il trasporto Streamable HTTP del protocollo, senza stato e con risposte JSON: ogni richiesta porta il suo token e due repliche funzionano senza affinità di sessione.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Metodo e percorso</th><th>Cosa fa</th><th>Accesso</th></tr></thead>
+  <tbody>
+    <tr><td><code>POST /mcp/{group}</code></td><td>I messaggi JSON-RPC del Model Context Protocol: initialize, tools/list e tools/call.</td><td>token di Keycloak con il ruolo del gruppo</td></tr>
+    <tr><td><code>GET /.well-known/oauth-protected-resource/mcp/{group}</code></td><td>I metadati della risorsa protetta (RFC 9728): il Keycloak del tenant che emette i token e lo scope da chiedere.</td><td>pubblico</td></tr>
+    <tr><td><code>GET /health</code></td><td>Stato e versione del server, per le sonde di Kubernetes.</td><td>solo dentro il cluster</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section id="architettura"><p class="section-label">Architettura</p><h2>Dal client alle API di SRM.</h2><p class="intro">Il client passa dal gateway del tenant come ogni altra chiamata a SRM. Il server verifica il token, sceglie i tool del gruppo e chiama le API dentro il cluster, ognuna con un token scambiato che porta i ruoli di chi chiede.</p>
+<figure>
+  <div class="diagram">
+    <svg viewBox="0 0 1100 500" role="img" aria-label="Il client MCP ottiene il token da Keycloak e chiama il server MCP attraverso l'API gateway. Il server verifica il token, lo scambia con Keycloak e chiama le API di SRM dentro il cluster.">
+      <defs>
+        <marker id="m1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+      </defs>
+      <path class="edge" d="M110,190 V65 H328" marker-end="url(#m1)"/>
+      <text class="lbl" x="220" y="56" text-anchor="middle">accesso, token</text>
+      <path class="edge" d="M200,265 H268" marker-end="url(#m1)"/>
+      <text class="lbl" x="234" y="255" text-anchor="middle" data-i18n-ignore>HTTPS</text>
+      <path class="edge" d="M450,216 H528" marker-end="url(#m1)"/>
+      <text class="lbl" x="489" y="208" text-anchor="middle" data-i18n-ignore>token</text>
+      <path class="edge" d="M680,150 V65 H592" marker-end="url(#m1)"/>
+      <text class="lbl" x="692" y="96">scambio dei token</text>
+      <text class="s" x="692" y="114">e chiavi pubbliche</text>
+      <path class="edge" d="M830,315 H888" marker-end="url(#m1)"/>
+      <text class="lbl" x="859" y="305" text-anchor="middle" data-i18n-ignore>GET</text>
+
+      <rect class="box" x="20" y="190" width="180" height="150" rx="8"/>
+      <text class="t" x="110" y="218" text-anchor="middle">Client MCP</text>
+      <text class="s" x="110" y="242" text-anchor="middle">Copilot in VS Code</text>
+      <text class="s" x="110" y="260" text-anchor="middle" data-i18n-ignore>MCP Inspector</text>
+      <text class="s" x="110" y="278" text-anchor="middle">agenti delle aree</text>
+      <text class="s" x="110" y="296" text-anchor="middle">automazioni</text>
+
+      <rect class="box" x="330" y="20" width="260" height="92" rx="8"/>
+      <text class="t" x="460" y="46" text-anchor="middle">Keycloak del tenant</text>
+      <text class="s" x="460" y="68" text-anchor="middle">un realm per tenant</text>
+      <text class="s" x="460" y="86" text-anchor="middle">ruoli srm-mcp-reader e -traveller</text>
+
+      <rect class="box" x="270" y="205" width="180" height="120" rx="8"/>
+      <text class="t" x="360" y="233" text-anchor="middle">API gateway</text>
+      <text class="s" x="360" y="255" text-anchor="middle" data-i18n-ignore>Apache APISIX</text>
+      <text class="s" x="360" y="273" text-anchor="middle">uno per tenant</text>
+      <text class="s" x="360" y="291" text-anchor="middle">limite di 600 richieste</text>
+      <text class="s" x="360" y="309" text-anchor="middle">al minuto per tenant</text>
+      <g class="badge"><rect x="380" y="195" width="62" height="20" rx="4"/><text x="411" y="209" text-anchor="middle" data-i18n-ignore>tenant ✓</text></g>
+
+      <rect class="pod" x="530" y="150" width="300" height="335" rx="10"/>
+      <text class="t" x="548" y="176">MCP server</text>
+      <text class="s" x="640" y="176">Python, sola lettura</text>
+      <g class="badge"><rect x="760" y="140" width="56" height="20" rx="4"/><text x="788" y="154" text-anchor="middle" data-i18n-ignore>JWT ✓</text></g>
+      <rect class="band" x="546" y="190" width="268" height="52" rx="6"/>
+      <text class="tb" x="560" y="211">Cancello</text>
+      <text class="s" x="560" y="230">Origin, tenant, token e ruolo del gruppo</text>
+      <rect class="hl" x="546" y="250" width="268" height="56" rx="6"/>
+      <text class="t-hl" x="560" y="271">Quattro server MCP</text>
+      <text class="s" x="560" y="292" data-i18n-ignore>network · operations · travel · resources</text>
+      <rect class="band" x="546" y="314" width="268" height="52" rx="6"/>
+      <text class="tb" x="560" y="335">Cataloghi</text>
+      <text class="s" x="560" y="354">linee, fermate e località, per 15 minuti</text>
+      <rect class="band" x="546" y="374" width="268" height="52" rx="6"/>
+      <text class="tb" x="560" y="395">Scambio dei token</text>
+      <text class="s" x="560" y="414">un token per API, in cache fino alla scadenza</text>
+      <rect class="band" x="546" y="434" width="268" height="38" rx="6"/>
+      <text class="tb" x="560" y="458">Audit</text>
+      <text class="s" x="610" y="458">una riga per ogni chiamata</text>
+
+      <rect class="box" x="890" y="150" width="190" height="335" rx="8"/>
+      <text class="t" x="985" y="176" text-anchor="middle">API di SRM</text>
+      <text class="s" x="985" y="196" text-anchor="middle">nel cluster, solo GET</text>
+      <g class="badge"><rect x="1018" y="140" width="56" height="20" rx="4"/><text x="1046" y="154" text-anchor="middle" data-i18n-ignore>JWT ✓</text></g>
+      <g data-i18n-ignore>
+        <text class="sm" x="985" y="236" text-anchor="middle">network</text>
+        <text class="sm" x="985" y="262" text-anchor="middle">servicerunmonitoring</text>
+        <text class="sm" x="985" y="288" text-anchor="middle">anag</text>
+        <text class="sm" x="985" y="314" text-anchor="middle">controlaction</text>
+        <text class="sm" x="985" y="340" text-anchor="middle">reservevehicle</text>
+        <text class="sm" x="985" y="366" text-anchor="middle">alternativeservice</text>
+      </g>
+      <text class="s" x="985" y="420" text-anchor="middle">verificano il token</text>
+      <text class="s" x="985" y="438" text-anchor="middle">e i ruoli dell'utente</text>
+    </svg>
+  </div>
+  <div class="legend"><span><span class="chip" data-i18n-ignore>JWT ✓</span>firma, emittente, scadenza e destinatario del token verificati qui</span><span><span class="chip" data-i18n-ignore>tenant ✓</span>il token deve venire dal realm del gateway</span><span><span class="sw"></span>un server MCP per gruppo, nello stesso processo</span></div>
+  <figcaption>Il server non inoltra il token del client: per ogni API lo scambia con Keycloak (RFC 8693) con un token che ha come destinatario quella API e i ruoli dell'utente. Quello che le API negano a chi chiede, il server non lo mostra.</figcaption>
+</figure>
+</section>
+
+<section id="percorso"><p class="section-label">Il percorso di una richiesta</p><h2>Dalla domanda al dato, in sette passi.</h2><p class="intro">Il client scopre da solo dove autenticarsi e quali tool ci sono: all'utente basta l'indirizzo del gruppo.</p>
+<ol class="steps">
+  <li><b>Scoperta</b>Il client chiama il gruppo senza token e riceve 401 con l'indirizzo dei metadati della risorsa protetta.</li>
+  <li><b>Accesso</b>Dai metadati ricava il Keycloak del tenant e lo scope srm-mcp. L'utente accede dal browser; un agente usa le credenziali del suo client.</li>
+  <li><b>Elenco dei tool</b>Con il token il client chiede tools/list e riceve nome, descrizione e schemi di ingresso e di uscita di ogni tool del gruppo.</li>
+  <li><b>Scelta</b>Il modello sceglie il tool adatto alla domanda e lo chiama con tools/call e i suoi argomenti.</li>
+  <li><b>Verifica</b>Il server controlla firma, emittente, scadenza e destinatario del token, che il tenant del token sia quello del gateway e che l'utente abbia il ruolo del gruppo.</li>
+  <li><b>Scambio</b>Per ogni API che serve ottiene da Keycloak un token con i ruoli dell'utente e lo tiene in cache fino alla scadenza.</li>
+  <li><b>Risposta</b>Chiama le API in sola lettura, traduce gli id interni in codici e nomi, toglie i dati non ammessi, risponde con JSON strutturato e scrive una riga di audit.</li>
+</ol>
+</section>
+
+<section id="garanzie"><p class="section-label">Sicurezza e garanzie</p><h2>Aperto alle altre aree, con le regole di SRM.</h2><p class="intro">Il server non ha permessi propri: vede quello che vede l'utente o l'agente che chiede, nel suo tenant, e non scrive.</p>
+<div class="assure">
+  <div><b>Sola lettura</b><span>Nessun tool scrive. La scrittura per la sala operativa è prevista in un gruppo a parte, con conferma esplicita.</span></div>
+  <div><b>Con i permessi di chi chiede</b><span>Ogni API riceve un token scambiato con i ruoli dell'utente o dell'agente, mai un'utenza tecnica con più diritti.</span></div>
+  <div><b>Un tenant alla volta</b><span>Il tenant viene dal gateway e dall'emittente del token, che devono coincidere: un token di un altro tenant riceve 401.</span></div>
+  <div><b>Niente dati personali</b><span>Conducenti, autori e note interne non escono. Il gruppo Viaggio restituisce solo ciò che è già sul canale al pubblico: niente cause, note, provvedimenti né id interni.</span></div>
+  <div><b>Carico contenuto</b><span>Al più 50 elementi e 64 KB per risposta, 600 richieste al minuto per tenant, solo le varianti leggere delle API, cataloghi in memoria.</span></div>
+  <div><b>Tutto tracciato</b><span>Ogni chiamata lascia una riga di audit: tool, gruppo, tenant, utente, client, argomenti, esito e durata.</span></div>
+</div>
+</section>
+
+<section id="accesso"><p class="section-label">Ruoli e client</p><h2>Chi può collegarsi.</h2><p class="intro">I client si registrano in Keycloak, un tenant alla volta: niente registrazione dinamica. I ruoli si assegnano come gli altri ruoli di SRM.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Nome</th><th>Tipo</th><th>A cosa serve</th></tr></thead>
+  <tbody>
+    <tr><td><code>srm-mcp-reader</code></td><td>ruolo</td><td>Apre tutti e quattro i gruppi.</td></tr>
+    <tr><td><code>srm-mcp-traveller</code></td><td>ruolo</td><td>Apre solo il gruppo Viaggio, con le informazioni da canale al pubblico.</td></tr>
+    <tr><td><code>srm-mcp</code></td><td>scope</td><td>Mette il server MCP tra i destinatari del token: senza, il server risponde 401.</td></tr>
+    <tr><td><code>srm-mcp-desktop</code></td><td>client pubblico</td><td>Per gli strumenti sul PC, come VS Code e MCP Inspector: accesso dal browser con PKCE, senza secret.</td></tr>
+    <tr><td><code>srm-mcp-&lt;area&gt;</code></td><td>client confidenziale</td><td>Uno per ogni area che collega un agente o un'automazione: credenziali del client e ruoli assegnati al suo account di servizio.</td></tr>
+    <tr><td><code>srm-mcp-server</code></td><td>client confidenziale</td><td>Lo usa solo il server, per scambiare i token verso le API.</td></tr>
+  </tbody>
+</table></div>
+</section>
+
+<section id="esempi"><p class="section-label">Esempi di utilizzo</p><h2>Le domande, i tool, le risposte.</h2><p class="intro">Per ogni domanda: cosa chiede l'utente al suo assistente, quale tool sceglie il modello e cosa risponde, dopo aver letto il JSON del tool.</p>
+
+<div class="feat-group"><h3 class="group-title">Operatori</h3><div class="feat-grid">
+  <article class="feat"><h3>Stato della circolazione</h3><ul class="asks"><li>Qual è lo stato della circolazione oggi?</li></ul><pre data-i18n-ignore><code>operations · get_network_status({})</code></pre><p class="sample">Oggi 412 corse in circolazione e 9 soppresse. Puntualità entro 5 minuti al 91,4%. Ci sono 3 avvisi attivi, uno critico, e 4 provvedimenti validati.</p></article>
+  <article class="feat"><h3>Corse oltre una soglia</h3><ul class="asks"><li>Quante corse sono in ritardo oggi oltre i 5 minuti?</li></ul><pre data-i18n-ignore><code>operations · search_service_runs({"min_delay_minutes": 5})</code></pre><p class="sample">Sono 37. Le più in ritardo sono la 2123 (18 minuti), la 2141 (15) e la 6011 (12).</p></article>
+  <article class="feat"><h3>Cause ricorrenti</h3><ul class="asks"><li>Ci sono motivi di ritardo ricorrenti sulle corse in circolazione?</li></ul><pre data-i18n-ignore><code>operations · get_delay_cause_summary({})</code></pre><p class="sample">La causa più frequente è il guasto al materiale rotabile: 6 corse, 74 minuti. Seguono i rallentamenti per lavori: 4 corse, 31 minuti. Altre 11 corse in ritardo non hanno ancora una causa.</p></article>
+  <article class="feat"><h3>Dove nasce il ritardo</h3><ul class="asks"><li>Dove ha preso ritardo la corsa 2123?</li></ul><pre data-i18n-ignore><code>operations · get_delay_profile({"number": "2123"})</code></pre><p class="sample">Parte con 2 minuti e a Modena sale a 11: la sala ha attribuito 9 minuti a un rallentamento per lavori. Da lì in poi il ritardo resta stabile.</p></article>
+  <article class="feat"><h3>Avvisi su una linea</h3><ul class="asks"><li>Ci sono avvisi critici sulla linea R2?</li></ul><pre data-i18n-ignore><code>operations · get_alerts({"line": "R2", "severity": "CRITICAL"})</code></pre><p class="sample">Un avviso critico: la corsa 6011 è ferma da 12 minuti a Sasso Marconi.</p></article>
+  <article class="feat"><h3>Una località ambigua</h3><ul class="asks"><li>Quali corse passano da Bologna oggi?</li></ul><pre data-i18n-ignore><code>operations · search_service_runs({"stop": "Bologna"})</code></pre><p class="sample warn">Più località corrispondono a Bologna: Bologna Centrale e Bologna San Ruffillo. Quale intendi?</p></article>
+</div></div>
+
+<div class="feat-group"><h3 class="group-title">Utente finale</h3><div class="feat-grid">
+  <article class="feat"><h3>Stato di una corsa</h3><ul class="asks"><li>Quanto ritardo ha la corsa 2123?</li></ul><pre data-i18n-ignore><code>travel · get_service_run_status({"number": "2123"})</code></pre><p class="sample">La 2123 viaggia con 7 minuti di ritardo. Ha appena lasciato Modena; arrivo a Bologna Centrale previsto alle 8:43 invece delle 8:36.</p></article>
+  <article class="feat"><h3>Arrivo a una fermata</h3><ul class="asks"><li>A che ora arriva a Bologna la 2123, e su che binario?</li></ul><pre data-i18n-ignore><code>travel · get_arrival_at_stop({"number": "2123", "stop": "Bologna"})</code></pre><p class="sample">Arrivo previsto alle 8:43 al binario 4, con 7 minuti di ritardo.</p></article>
+  <article class="feat"><h3>Ritardi su un tratto</h3><ul class="asks"><li>Ci sono ritardi tra Reggio Emilia e Bologna stamattina?</li></ul><pre data-i18n-ignore><code>travel · get_section_delays({"from_stop": "Reggio Emilia",
+  "to_stop": "Bologna", "from_time": "06:00", "to_time": "10:00"})</code></pre><p class="sample">Su 14 corse, 4 sono arrivate a Bologna con più di 5 minuti. Ritardo medio all'arrivo 3,2 minuti, di cui 1,4 presi sul tratto; il peggiore è la 2123, con 18.</p></article>
+  <article class="feat"><h3>Domande fuori dal pubblico</h3><ul class="asks"><li>Perché la 2123 è in ritardo?</li></ul><pre data-i18n-ignore><code>travel · get_service_run_status({"number": "2123"})</code></pre><p class="sample warn">Il gruppo Viaggio non dà le cause di ritardo: l'assistente risponde con il ritardo e gli orari, e le cause restano agli operatori.</p></article>
+</div></div>
+
+<div class="feat-group"><h3 class="group-title">Rete e risorse</h3><div class="feat-grid">
+  <article class="feat"><h3>Fermate di una linea</h3><ul class="asks"><li>Quali fermate fa la linea R1?</li></ul><pre data-i18n-ignore><code>network · get_line_stops({"line": "R1"})</code></pre><p class="sample">Verso Bologna: Reggio Emilia, Rubiera, Modena, Castelfranco Emilia, Samoggia, Bologna Centrale. In senso opposto le stesse fermate al contrario.</p></article>
+  <article class="feat"><h3>Bus sostitutivi</h3><ul class="asks"><li>Ci sono bus sostitutivi oggi sulla linea R2?</li></ul><pre data-i18n-ignore><code>resources · get_replacement_bus_services({"line": "R2"})</code></pre><p class="sample">Sì, uno: sostituisce la corsa 6001 tra Bologna Centrale e Porretta con due bus, B1 alle 10:05 e B2 alle 10:35.</p></article>
+</div></div>
+<p class="disclaimer">Esempi illustrativi: numeri, orari e nomi sono di fantasia. Il testo della risposta lo scrive il modello del client a partire dai dati del tool.</p>
+</section>
+
+<section id="collegare"><p class="section-label">Collegare un client</p><h2>Tre modi per usarlo.</h2><p class="intro">Su SRM Lab il server si raggiunge in VPN dal gateway del tenant, uno per tenant, e la postazione deve fidarsi della CA di SRM Lab. L'agente in Python è lo schema già collaudato; la prova di VS Code e MCP Inspector con un utente vero è il prossimo passo.</p>
+<div class="connect">
+  <article class="feat"><h3>Copilot in VS Code</h3><p>Un server per ogni gruppo nel file .vscode/mcp.json del progetto. Al primo uso VS Code legge i metadati e apre l'accesso di Keycloak; se chiede il client, si indica srm-mcp-desktop.</p><pre data-i18n-ignore><code>{
+  <span class="k">"servers"</span>: {
+    <span class="k">"srm-operations"</span>: {
+      <span class="k">"type"</span>: <span class="v">"http"</span>,
+      <span class="k">"url"</span>: <span class="v">"https://&lt;gateway del tenant&gt;/mcp/operations"</span>
+    },
+    <span class="k">"srm-travel"</span>: {
+      <span class="k">"type"</span>: <span class="v">"http"</span>,
+      <span class="k">"url"</span>: <span class="v">"https://&lt;gateway del tenant&gt;/mcp/travel"</span>
+    }
+  }
+}</code></pre></article>
+  <article class="feat"><h3>MCP Inspector</h3><p>Lo strumento di prova del protocollo: elenca i tool di un gruppo, mostra gli schemi e li chiama a mano. Si sceglie il trasporto Streamable HTTP, l'indirizzo del gruppo e, nell'autenticazione OAuth, il client srm-mcp-desktop.</p><pre data-i18n-ignore><code>npx @modelcontextprotocol/inspector
+
+<span class="c"># Transport type:  Streamable HTTP</span>
+<span class="c"># URL:             https://&lt;gateway del tenant&gt;/mcp/network</span>
+<span class="c"># OAuth client ID: srm-mcp-desktop</span></code></pre></article>
+  <article class="feat wide"><h3>Un agente in Python</h3><p>Un agente di un'area usa le credenziali del suo client e parla JSON-RPC sul gruppo. È lo stesso schema del collaudo di SRM Lab; con un SDK MCP la chiamata è la stessa.</p><pre data-i18n-ignore><code><span class="k">import</span> httpx
+
+KEYCLOAK = <span class="v">"https://&lt;keycloak&gt;/realms/&lt;tenant&gt;/protocol/openid-connect/token"</span>
+MCP = <span class="v">"https://&lt;gateway del tenant&gt;/mcp/operations"</span>
+
+<span class="c"># 1. token dell'agente: client confidenziale dell'area, con il ruolo srm-mcp-reader</span>
+token = httpx.post(KEYCLOAK, verify=<span class="v">"srmlab-ca.pem"</span>, data={
+    <span class="v">"grant_type"</span>: <span class="v">"client_credentials"</span>,
+    <span class="v">"client_id"</span>: <span class="v">"srm-mcp-&lt;area&gt;"</span>, <span class="v">"client_secret"</span>: SECRET,
+}).json()[<span class="v">"access_token"</span>]
+
+<span class="c"># 2. chiamata di un tool: corse in ritardo di almeno 5 minuti oggi</span>
+reply = httpx.post(MCP, verify=<span class="v">"srmlab-ca.pem"</span>, headers={
+    <span class="v">"Authorization"</span>: <span class="v">f"Bearer {token}"</span>,
+    <span class="v">"Accept"</span>: <span class="v">"application/json, text/event-stream"</span>,
+    <span class="v">"MCP-Protocol-Version"</span>: <span class="v">"2025-11-25"</span>,
+}, json={<span class="v">"jsonrpc"</span>: <span class="v">"2.0"</span>, <span class="v">"id"</span>: 1, <span class="v">"method"</span>: <span class="v">"tools/call"</span>,
+        <span class="v">"params"</span>: {<span class="v">"name"</span>: <span class="v">"search_service_runs"</span>,
+                   <span class="v">"arguments"</span>: {<span class="v">"min_delay_minutes"</span>: 5}}})
+
+result = reply.json()[<span class="v">"result"</span>]
+<span class="k">if</span> result.get(<span class="v">"isError"</span>):
+    print(result[<span class="v">"content"</span>][0][<span class="v">"text"</span>])        <span class="c"># es. località ambigua: i candidati</span>
+<span class="k">else</span>:
+    runs = result[<span class="v">"structuredContent"</span>]
+    print(runs[<span class="v">"total"</span>], [r[<span class="v">"number"</span>] <span class="k">for</span> r <span class="k">in</span> runs[<span class="v">"runs"</span>]])</code></pre></article>
+</div>
+</section>
+
+<section id="jsonrpc"><p class="section-label">Sul filo</p><h2>Una chiamata in JSON-RPC.</h2><p class="intro">La richiesta di un tool e la sua risposta: il risultato arriva come testo per il modello e come dati strutturati, conformi allo schema dichiarato dal tool. Un errore, per esempio una località ambigua, arriva con isError e il messaggio per il modello.</p>
+<div class="rpc">
+  <div><p class="ex-label">Richiesta</p><pre data-i18n-ignore><code>POST /mcp/travel
+Authorization: Bearer eyJhbGciOi…
+Content-Type: application/json
+Accept: application/json, text/event-stream
+MCP-Protocol-Version: 2025-11-25
+
+{
+  <span class="k">"jsonrpc"</span>: <span class="v">"2.0"</span>,
+  <span class="k">"id"</span>: 7,
+  <span class="k">"method"</span>: <span class="v">"tools/call"</span>,
+  <span class="k">"params"</span>: {
+    <span class="k">"name"</span>: <span class="v">"get_service_run_status"</span>,
+    <span class="k">"arguments"</span>: { <span class="k">"number"</span>: <span class="v">"2123"</span> }
+  }
+}</code></pre>
+  <p class="ex-label" style="margin-top:16px">Errore</p><pre data-i18n-ignore><code>{ <span class="k">"jsonrpc"</span>: <span class="v">"2.0"</span>, <span class="k">"id"</span>: 8, <span class="k">"result"</span>: {
+  <span class="k">"isError"</span>: true,
+  <span class="k">"content"</span>: [{ <span class="k">"type"</span>: <span class="v">"text"</span>, <span class="k">"text"</span>:
+    <span class="v">"Several places match 'Bologna': Bologna Centrale;
+     Bologna San Ruffillo. Ask which one is meant, or call
+     again with the exact name."</span> }] } }</code></pre></div>
+  <div><p class="ex-label">Risposta</p><pre data-i18n-ignore><code>{ <span class="k">"jsonrpc"</span>: <span class="v">"2.0"</span>, <span class="k">"id"</span>: 7, <span class="k">"result"</span>: {
+  <span class="k">"isError"</span>: false,
+  <span class="k">"content"</span>: [{ <span class="k">"type"</span>: <span class="v">"text"</span>, <span class="k">"text"</span>: <span class="v">"{\"number\": \"2123\", …}"</span> }],
+  <span class="k">"structuredContent"</span>: {
+    <span class="k">"number"</span>: <span class="v">"2123"</span>,
+    <span class="k">"date"</span>: <span class="v">"2026-12-03"</span>,
+    <span class="k">"line"</span>: <span class="v">"R1"</span>,
+    <span class="k">"status"</span>: <span class="v">"running"</span>,
+    <span class="k">"delay_minutes"</span>: 7,
+    <span class="k">"origin"</span>: { <span class="k">"stop"</span>: <span class="v">"Reggio Emilia"</span>, <span class="k">"platform"</span>: <span class="v">"2"</span>,
+      <span class="k">"aimed"</span>: <span class="v">"2026-12-03T07:52:00+01:00"</span>,
+      <span class="k">"expected"</span>: null,
+      <span class="k">"actual"</span>: <span class="v">"2026-12-03T07:54:00+01:00"</span> },
+    <span class="k">"destination"</span>: { <span class="k">"stop"</span>: <span class="v">"Bologna Centrale"</span>, <span class="k">"platform"</span>: <span class="v">"4"</span>,
+      <span class="k">"aimed"</span>: <span class="v">"2026-12-03T08:36:00+01:00"</span>,
+      <span class="k">"expected"</span>: <span class="v">"2026-12-03T08:43:00+01:00"</span>,
+      <span class="k">"actual"</span>: null },
+    <span class="k">"last_stop_served"</span>: { <span class="k">"stop"</span>: <span class="v">"Modena"</span>, <span class="k">"platform"</span>: <span class="v">"1"</span>,
+      <span class="k">"aimed"</span>: <span class="v">"2026-12-03T08:12:00+01:00"</span>,
+      <span class="k">"expected"</span>: null,
+      <span class="k">"actual"</span>: <span class="v">"2026-12-03T08:19:00+01:00"</span> },
+    <span class="k">"next_stop"</span>: { <span class="k">"stop"</span>: <span class="v">"Bologna Centrale"</span>, <span class="c">…</span> },
+    <span class="k">"cancelled_stops"</span>: []
+  } } }</code></pre></div>
+</div>
+</section>
+
+<section id="scelte"><p class="section-label">Scelte di progetto</p><h2>Le decisioni che lo tengono semplice.</h2><p class="intro">Le decisioni sono registrate nella progettazione 2026-018. Il server resta uno standard: dove integrarlo si decide per ogni client, senza cambiare il server.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Scelta</th><th>Perché</th></tr></thead>
+  <tbody>
+    <tr><td>Un server, quattro gruppi</td><td>Un solo servizio da installare e da tenere aggiornato; i gruppi separano i pubblici e limitano i tool che un client vede.</td></tr>
+    <tr><td>Tool scritti sulle domande</td><td>Generati dalle API sarebbero centinaia, con id interni e regole che il modello non conosce; venti tool rispondono alle domande vere.</td></tr>
+    <tr><td>Python e SDK ufficiale</td><td>Lo stesso linguaggio dell'assistente SRM, l'implementazione di riferimento del protocollo.</td></tr>
+    <tr><td>Streamable HTTP senza stato</td><td>Ogni richiesta è indipendente: si aggiungono repliche senza sessioni da condividere.</td></tr>
+    <tr><td>OAuth con client preregistrati</td><td>Keycloak resta il solo punto di accesso; ogni client ha un nome e un responsabile.</td></tr>
+    <tr><td>Scambio dei token</td><td>Il token del client non arriva alle API: ognuna riceve un token per sé, con i ruoli dell'utente.</td></tr>
+    <tr><td>Tenant dal token e dal gateway</td><td>Come gli altri servizi di SRM: un realm e un gateway per tenant, una sola installazione.</td></tr>
+    <tr><td>Sola lettura nella prima versione</td><td>Il valore per le altre aree è nella consultazione; la scrittura per la sala arriverà con la conferma.</td></tr>
+    <tr><td>Località per nome nel server</td><td>Chi chiede dice Bologna, non un id: il server risolve i nomi e dichiara le ambiguità.</td></tr>
+    <tr><td>Nessun legame con un client</td><td>Il protocollo è uno standard: Copilot, MCP Inspector e gli agenti delle aree usano lo stesso server.</td></tr>
+  </tbody>
+</table></div>
+<div class="note"><div><strong>Stack</strong><p>Python 3.13, SDK MCP 2.3, Starlette e Uvicorn, httpx, Pydantic, PyJWT. Immagine su python:3.13-slim con utente non root e file system in sola lettura, Helm su Kubernetes come gli altri servizi di SRM.</p></div></div>
+</section>
+
+<section id="stato"><p class="section-label">Stato</p><h2>Installato su SRM Lab.</h2><p class="intro">La versione 0.1.1 è installata su SRM Lab dal 3 dicembre 2026, per il tenant principale e per il tenant demo. Il collaudo attraverso il gateway, con un agente di prova, è andato a buon fine su tutti e due.</p>
+<div class="status">
+  <div class="stat"><div class="n">20</div><div class="l">tool in quattro gruppi, provati con dati reali attraverso il gateway</div></div>
+  <div class="stat"><div class="n">≤ 80 ms</div><div class="l">risposta dei tool sul tenant principale; fino a 640 ms sul tenant demo, con una rete di 400 linee, al primo caricamento del catalogo</div></div>
+  <div class="stat"><div class="n">85 MiB</div><div class="l">memoria usata dal server, con un solo pod</div></div>
+</div>
+<ul class="todo">
+  <li class="done">Scambio dei token verificato su Keycloak per tutte le API lette, sui due tenant.</li>
+  <li class="done">Rifiuto dei token di un altro tenant e delle richieste senza token, con i metadati per la scoperta.</li>
+  <li>Prova con un utente vero da VS Code e da MCP Inspector.</li>
+  <li>Pipeline del servizio, con il percorso develop, release e main come gli altri servizi: il repository c'è già.</li>
+  <li>Ruolo di sola lettura per i provvedimenti: oggi li vede solo chi ha un ruolo della sala operativa.</li>
+  <li>Scrittura per la sala operativa e accesso da internet: da decidere in una fase successiva.</li>
+</ul>
+</section>
+
+<footer>MOOVA SRM - Smart Services · MCP server</footer>
+</div></main>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>
