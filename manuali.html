@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SRM - Manuali e video</title>
+<link rel="stylesheet" href="css/interno.css">
+<style>
+  .hero .eyebrow i{background:var(--teal)}
+  .actions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 22px}
+  .actions a,.actions button{font:600 14px var(--font);border:1px solid var(--blue);border-radius:6px;padding:9px 16px;cursor:pointer;text-decoration:none;background:var(--surface);color:var(--blue)}
+  .actions .main{background:var(--blue);color:#fff}.actions small{font-weight:400;opacity:.85;margin-left:6px}
+  .actions a:focus-visible,.actions button:focus-visible,.scene button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .player{display:block;width:100%;aspect-ratio:16/9;background:#0b1b30;border:1px solid var(--line);border-radius:8px;scroll-margin-top:80px}
+  .manuale h3{margin:30px 0 4px}.manuale .hint{color:var(--soft);font-size:13.5px;margin:0 0 12px}
+  .capitoli td,.capitoli th{padding:9px 16px}.capitoli th[scope=row]{width:34%;font-weight:600}.capitoli .pag{width:110px;white-space:nowrap}
+  .scene{list-style:none;margin:0;padding:0}.scene button{font:inherit;font-size:13.5px;display:flex;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:4px;color:var(--ink);padding:3px 6px;cursor:pointer}
+  .scene button:hover{background:var(--blue-soft)}.scene time{font-family:var(--mono);font-size:12.5px;color:var(--blue);min-width:42px}
+  .scene button[aria-current=true]{background:var(--blue-soft);font-weight:600}
+  @media(max-width:700px){.capitoli{min-width:0}.capitoli tr{display:block;border-bottom:1px solid var(--line);padding:6px 0}.capitoli thead{display:none}.capitoli td,.capitoli th[scope=row]{display:block;width:auto;border:0;padding:4px 12px}}
+</style>
+</head>
+<body data-nav="manuali" data-nav-title="Manuali e video" data-nav-note="Documentazione">
+<script src="js/srm-nav.js"></script>
+<main><div class="inner">
+<header class="hero"><p class="eyebrow"><i></i>Documentazione</p><h1>Manuali e video.</h1><p class="lead">Un manuale approfondito per ogni funzionalità di SRM, con il video che mostra le stesse operazioni a schermo. Si comincia dal Modello rete; gli altri si aggiungono qui.</p><div class="tag-row"><span class="tag primary">PDF da scaricare</span><span class="tag">Video con sottotitoli</span><span class="tag">In italiano</span><span class="tag">Dati di esempio</span></div></header>
+<div id="manuali"></div>
+<footer>SRM - Documentazione · Manuali e video · dicembre 2026</footer></div></main>
+<script src="content/manuali.js"></script>
+<script>
+(function () {
+  function el(tag, props, children) {
+    var e = document.createElement(tag);
+    Object.keys(props || {}).forEach(function (k) {
+      if (k in e && k !== 'list') e[k] = props[k]; else e.setAttribute(k, props[k]);
+    });
+    (children || []).forEach(function (c) { e.append(c); });
+    return e;
+  }
+  function tempo(s) { return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
+
+  window.SRM_MANUALI.forEach(function (m) {
+    var video = el('video', { className: 'player', controls: true, preload: 'none', poster: m.video.copertina, playsInline: true, 'aria-label': m.titolo }, [
+      el('source', { src: m.video.file, type: 'video/mp4' }),
+      el('track', { kind: 'captions', src: m.video.sottotitoli, srclang: 'it', label: 'Italiano', default: true })
+    ]);
+    var pulsanti = [];
+    function vaiA(secondo) {
+      function parti() { video.currentTime = secondo; }
+      if (video.readyState) parti(); else video.addEventListener('loadedmetadata', parti, { once: true });
+      var p = video.play(); if (p) p.catch(function () {});
+      video.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+    video.addEventListener('timeupdate', function () {
+      var ora = null;
+      pulsanti.forEach(function (b) { if (b.s <= video.currentTime + 0.3) ora = b; });
+      pulsanti.forEach(function (b) { b.e.setAttribute('aria-current', String(b === ora)); });
+    });
+    var righe = m.capitoli.map(function (c, i) {
+      var scene = c.scene.map(function (x) {
+        var b = el('button', { type: 'button' }, [el('time', {}, [tempo(x[0])]), el('span', {}, [x[1]])]);
+        b.addEventListener('click', function () { vaiA(x[0]); });
+        pulsanti.push({ s: x[0], e: b });
+        return el('li', {}, [b]);
+      });
+      return el('tr', {}, [
+        el('th', { scope: 'row' }, [(i + 1) + '. ', el('span', {}, [c.titolo])]),
+        el('td', {}, [el('ul', { className: 'scene' }, scene)]),
+        el('td', { className: 'pag' }, [el('a', { href: m.pdf.file + '#page=' + c.pagina, target: '_blank', rel: 'noopener' }, [el('span', {}, ['pagina']), ' ' + c.pagina])])
+      ]);
+    });
+    document.getElementById('manuali').append(el('section', { id: m.id, className: 'manuale' }, [
+      el('p', { className: 'section-label' }, ['Manuale di approfondimento']),
+      el('h2', {}, [m.titolo]),
+      el('p', { className: 'intro' }, [m.descrizione]),
+      el('div', { className: 'actions' }, [
+        el('a', { className: 'main', href: m.pdf.file, target: '_blank', rel: 'noopener' }, [el('span', {}, ['Apri il manuale']), el('small', {}, ['PDF, ' + m.pdf.pagine + ' pagine, ' + m.pdf.mb + ' MB'])]),
+        el('a', { href: m.pdf.file, download: m.pdf.file.split('/').pop() }, ['Scarica il PDF'])
+      ]),
+      video,
+      el('h3', {}, ['Capitoli']),
+      el('p', { className: 'hint' }, ["Un clic su un'operazione fa partire il video da quel punto; il numero di pagina apre il capitolo nel PDF."]),
+      el('div', { className: 'table-wrap' }, [el('table', { className: 'spec capitoli' }, [
+        el('thead', {}, [el('tr', {}, [el('th', { scope: 'col' }, ['Capitolo']), el('th', { scope: 'col' }, ['Nel video']), el('th', { scope: 'col' }, ['Nel PDF'])])]),
+        el('tbody', {}, righe)
+      ])]),
+      el('p', { className: 'fine' }, ['Le schermate usano una rete di esempio, con linee e aziende inventate. Edizione di ' + m.edizione + '.'])
+    ]));
+  });
+})();
+</script>
+<script src="content/translations.js"></script>
+<script src="js/i18n.js"></script>
+</body>
+</html>
